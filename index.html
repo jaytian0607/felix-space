@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Felix 太空探险</title>
+<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0c2a;--card:#1d1a48;--card2:#2b2768;--line:#433d93;--ink:#fff;--mute:#c9c6f2;--acc:#ff6b5b;--sky:#8fd3ff;--sun:#ffd34d;--good:#57e39b;--f:"Baloo 2","ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.4 var(--f);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header,main,nav{position:relative;z-index:1}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.ic{width:26px;height:26px;flex:none}
+header{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand .astrosvg{width:40px;height:50px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.05;margin:0;font-weight:800}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:4px 16px 4px 10px;min-height:48px}
+.pill .ic{color:var(--sun);width:30px;height:30px}
+#starN{font-size:24px;font-weight:800}
+#rankT{font-size:14px;color:var(--mute)}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px}
+.seg button{min-width:48px;min-height:44px;padding:0 12px;border-radius:999px;font-size:16px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--sky);color:#0e0c2a;font-weight:800}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+main{overflow:hidden}
+.screen{display:none;height:100%;overflow:auto}
+.screen.on{display:block}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(10,9,32,.9);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border-radius:18px;color:var(--mute);font-size:15px;line-height:1.1;padding:6px 2px;text-align:center}
+nav button .ic{width:30px;height:30px}
+nav button[aria-current=page]{background:var(--card2);color:#fff}
+.mute{color:var(--mute)}
+.zh,.en{display:block}
+.en{font-size:.74em;color:var(--mute);margin-top:4px}
+
+/* map */
+#s-map.on{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.mapbar{display:flex;align-items:center;gap:12px;padding:2px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));flex-wrap:wrap;min-height:56px}
+.hint{margin:0;font-size:clamp(18px,2.4vw,24px)}
+.micb{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:var(--acc);font-size:18px;font-weight:600}
+.micb.on{background:var(--good);color:#06301a;animation:bump 1s infinite}
+#heard{color:var(--sky);font-size:20px}
+.space{overflow-x:auto;overflow-y:hidden;height:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.track{position:relative;height:100%}
+.orbits{position:absolute;left:0;top:0;pointer-events:none}
+.pb{position:absolute;display:block}
+.pb img{width:100%;height:100%;display:block;pointer-events:none;transition:transform .2s}
+.pb:active img{transform:scale(.9)}
+.lab{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;text-align:center;font-size:18px;line-height:1.05;margin-top:2px;background:rgba(14,12,42,.7);padding:3px 10px 4px;border-radius:12px;pointer-events:none}
+.lab small{display:block;font-size:13px;color:var(--mute)}
+.lab.top{top:auto;bottom:100%;margin:0 0 2px}
+.gotm{position:absolute;right:0;top:0;width:26px;height:26px;color:var(--sun)}
+.gotm .ic{width:100%;height:100%}
+.astro{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.astro.moving{transition:transform 1.5s cubic-bezier(.45,0,.3,1)}
+.astro .astrosvg{width:100%;height:100%;animation:bob 2.4s ease-in-out infinite}
+.flame{display:none}
+.fly .flame{display:block;animation:flick .12s infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.wave{transform-box:fill-box;transform-origin:50% 100%;animation:wave 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes flick{to{transform:scaleY(1.35)}}
+@keyframes wave{50%{transform:rotate(20deg)}}
+
+/* planet */
+.pl{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px 24px;min-height:100%;padding:4px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left));align-items:center;max-width:1300px;margin:0 auto}
+.stage{position:relative;aspect-ratio:1;width:min(100%,64vh);margin:auto}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.spot{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(143,211,255,.2);border:3px solid var(--sky);display:grid;place-items:center;font-size:32px;font-weight:800;color:#fff}
+.spot::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--sky);animation:ping 1.8s ease-out infinite;pointer-events:none}
+.spot.done{background:var(--sun);border-color:var(--sun);color:#3a2a00}
+.spot.done::after{display:none}
+.spot .ic{width:34px;height:34px}
+@keyframes ping{from{transform:scale(.8);opacity:1}to{transform:scale(1.45);opacity:0}}
+.lander{position:absolute;left:-2%;bottom:0;width:19%;aspect-ratio:100/124}
+.lander .astrosvg{width:100%;height:100%;animation:bob 2.4s ease-in-out infinite}
+.info{display:flex;flex-direction:column;gap:14px}
+.ptitle{font-size:clamp(38px,5vw,54px);line-height:1.05;margin:0}
+.ptitle small{font-size:.5em;color:var(--sky);margin-left:12px}
+.card{background:var(--card);border-radius:28px;padding:20px 22px}
+.fact{font-size:clamp(23px,2.7vw,30px);line-height:1.35;margin:0;min-height:3.4em}
+.fnav{display:flex;align-items:center;gap:12px;margin-top:14px}
+.round{width:62px;height:62px;border-radius:50%;background:var(--card2);display:grid;place-items:center;flex:none}
+.round .ic{width:30px;height:30px}
+.round.main{background:var(--acc)}
+.dots{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--sun)}
+.found{display:flex;align-items:center;gap:6px;font-size:19px;flex-wrap:wrap}
+.found .ic{color:var(--line);width:32px;height:32px}
+.found .ic.on{color:var(--sun)}
+.chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chip{background:var(--card);border-radius:22px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.chip p{margin:0;font-size:17px;line-height:1.3}
+.fam{display:flex;align-items:center;gap:5px;min-height:34px;flex-wrap:wrap}
+.fam i{border-radius:50%;flex:none;display:block}
+.fam i.me{outline:3px solid #fff;outline-offset:3px}
+.cmp{display:flex;align-items:flex-end;gap:16px;height:72px}
+.cmp span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--mute)}
+.cmp i{display:block;border-radius:50%}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.btn{min-height:58px;border-radius:999px;padding:0 22px;background:var(--card2);font-size:19px;display:inline-flex;align-items:center;gap:8px;font-weight:600;line-height:1.1}
+.btn.main{background:var(--acc)}
+@media (max-width:860px),(orientation:portrait){.pl{grid-template-columns:minmax(0,1fr);align-items:start}.stage{width:min(100%,42vh)}}
+
+/* modal & overlays */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(6,5,22,.75);display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.box{background:var(--card);border-radius:32px;padding:24px;width:min(580px,100%);max-height:100%;overflow:auto;text-align:center;border:2px solid var(--line);animation:pop .3s}
+.mart{width:min(210px,48vw);aspect-ratio:1;margin:0 auto 6px;display:grid;place-items:center}
+.mart[hidden]{display:none}
+.mart>svg,.mart>img{width:100%;height:100%;object-fit:contain}
+.mart .astrosvg{width:80%;height:100%}
+.box h3{font-size:32px;margin:0 0 8px;line-height:1.1;color:var(--sun)}
+.mtext{font-size:24px;line-height:1.35}
+.mnav{display:flex;align-items:center;gap:10px;margin-top:14px;justify-content:center}
+.mbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+#count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;pointer-events:none;font-size:min(36vw,240px);font-weight:800;color:var(--sun);line-height:1}
+#count span{animation:pop .35s;text-shadow:0 6px 0 #6b2b00}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:26;background:var(--card2);padding:12px 22px;border-radius:999px;font-size:18px;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;width:100%;height:100%}
+.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.intro{position:fixed;inset:0;z-index:18;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2a2a6e 0,#0e0c2a 70%);padding:24px;text-align:center}
+.intro[hidden]{display:none}
+.intro .astrosvg{width:min(200px,40vw);height:auto;animation:bob 2.4s ease-in-out infinite}
+.intro h2{font-size:clamp(36px,7vw,60px);line-height:1.05;margin:8px 0}
+.intro p{font-size:20px;color:var(--mute);margin:0 0 20px}
+.go{min-height:76px;padding:0 44px;border-radius:999px;background:var(--acc);font-size:30px;font-weight:800;box-shadow:0 6px 0 #b53a2e}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b53a2e}
+
+/* draw */
+#s-draw.on{display:block}
+.dw{display:grid;grid-template-columns:minmax(230px,320px) minmax(0,1fr);gap:16px;padding:4px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));height:100%}
+.ref{background:var(--card);border-radius:26px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.pick{display:flex;gap:6px;overflow-x:auto;padding:3px 3px 6px;flex:none}
+.pick button{flex:none;width:52px;height:52px;border-radius:14px;padding:4px;background:var(--card2)}
+.pick button[aria-pressed=true]{outline:3px solid var(--sun)}
+.pick img{width:100%;height:100%;object-fit:contain}
+.refart{background:#fff;border-radius:20px;aspect-ratio:1;display:grid;place-items:center;position:relative;flex:none}
+.refart>svg{width:92%;height:92%}
+.real{position:absolute;right:8px;bottom:8px;width:26%;background:#0e0c2a;border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.1}
+.real img{width:100%;aspect-ratio:1.2;object-fit:contain}
+.steps{display:flex;gap:8px}
+.steps button{flex:1;min-height:52px;border-radius:16px;background:var(--card2);font-size:22px;font-weight:800}
+.steps button[aria-pressed=true]{background:var(--sun);color:#3a2a00}
+.steptxt{margin:8px 0 0;font-size:21px;line-height:1.3}
+.board{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:8px;min-height:0}
+.paper{position:relative;background:#fff;border-radius:26px;overflow:hidden;min-height:240px}
+.paper canvas,.trace{position:absolute;inset:0;width:100%;height:100%}
+.trace{opacity:.2;display:grid;place-items:center;pointer-events:none}
+.trace svg{height:90%;width:90%}
+#paint{touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.35);flex:none}
+.sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--sky)}
+.tb{height:50px;min-width:50px;border-radius:15px;background:var(--card2);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font-size:17px}
+.tb[aria-pressed=true]{background:var(--sky);color:#0e0c2a}
+.tb.main{background:var(--acc);padding:0 18px}
+.tb .dot{display:block;border-radius:50%;background:currentColor}
+@media (max-width:760px),(orientation:portrait){.dw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(300px,1fr)}.ref{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;overflow:visible}.pick{grid-column:1/-1}.real{display:none}}
+
+/* play / wiki / book */
+.wrap{padding:4px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));max-width:1240px;margin:0 auto}
+.sec{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:10px 0 12px}
+.sec small{font-size:.55em;color:var(--mute)}
+.lead{font-size:20px;color:var(--mute);margin:-4px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{background:var(--card);border-radius:26px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:20px;line-height:1.15}
+.tile .art{width:100%;aspect-ratio:1;display:grid;place-items:center}
+.tile .art>svg,.tile .art>img{width:84%;height:84%;object-fit:contain}
+.tile small{font-size:14px;color:var(--mute)}
+.tile.done{box-shadow:inset 0 0 0 3px var(--sun)}
+.badge:not(.got) img{filter:grayscale(1) brightness(.45)}
+.badge.got{box-shadow:inset 0 0 0 3px var(--sun)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.gcard{background:var(--card2);border-radius:30px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.15}
+.gcard svg{width:170px;height:110px}
+.gcard small{font-size:16px;font-weight:600;color:var(--mute)}
+.gtop{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+.prog{display:flex;gap:8px;flex:1}
+.prog i{flex:1;height:12px;border-radius:6px;background:var(--line)}
+.prog i.on{background:var(--sun)}
+.qhead{display:flex;align-items:center;gap:14px}
+.qtext{font-size:clamp(26px,3.6vw,38px);line-height:1.2;margin:0;flex:1}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.opt{background:var(--card);border-radius:28px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:22px;border:4px solid transparent;line-height:1.1}
+.opt img{width:100%;aspect-ratio:1.25;object-fit:contain;pointer-events:none}
+.opt small{font-size:15px;color:var(--mute)}
+.opt.ok{border-color:var(--good);background:#174a3a}
+.slots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin:18px 0}
+.slot{aspect-ratio:1;border-radius:18px;border:3px dashed var(--line);display:grid;place-items:center;position:relative;font-size:22px;color:var(--mute)}
+.slot.full{border-style:solid;border-color:var(--good)}
+.slot img{width:92%;height:92%;object-fit:contain}
+.slot b{position:absolute;left:4px;top:0;font-size:14px;color:var(--good)}
+.pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pool button{width:clamp(86px,12vw,128px);background:var(--card);border-radius:22px;padding:8px;display:flex;flex-direction:column;align-items:center;font-size:18px;line-height:1.1}
+.pool img{width:100%;aspect-ratio:1.2;object-fit:contain;pointer-events:none}
+.pool small{font-size:13px;color:var(--mute)}
+.pool button.hint{box-shadow:0 0 0 4px var(--sun);animation:bump 1s infinite}
+.pool button.used{visibility:hidden}
+.rank{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border-radius:30px;padding:20px 24px}
+.rank .astrosvg{width:clamp(100px,15vw,160px);height:auto}
+.rank h2{margin:0}
+.rk{font-size:24px;margin:4px 0 10px}
+.bar{height:18px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.gal button{background:#fff;border-radius:20px;overflow:hidden;aspect-ratio:1}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.parent{margin-top:28px;background:var(--card);border-radius:24px;padding:6px 20px}
+.parent summary{min-height:52px;display:flex;align-items:center;font-size:20px;cursor:pointer}
+.parent label{display:block;margin:12px 0 6px;font-size:17px}
+.parent input[type=text]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#0e0c2a;color:#fff;width:min(100%,320px)}
+.parent input[type=file]{font-size:16px;color:var(--mute)}
+.parent p{font-size:15px;color:var(--mute)}
+.micb.alt{background:var(--card2)}
+.pb.fa img{border-radius:50%}
+.pb.fa.sun img{box-shadow:0 0 70px 24px rgba(255,170,50,.55)}
+.fcard{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left}
+.fcard p{margin:0;flex:1;font-size:19px}
+.frow{display:flex;gap:8px;flex-wrap:wrap}
+.frow button{width:72px;height:72px;border-radius:50%}
+.frow img{width:100%;height:100%;object-fit:contain}
+.qa .astrosvg{width:84px;height:104px}
+.pol{margin:0;background:#fff;padding:8px 8px 6px;border-radius:6px;transform:rotate(3deg);width:clamp(110px,15vw,170px);flex:none;color:#2b2b2b;text-align:center;font-size:15px;line-height:1.2;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.pol img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:2px;margin-bottom:4px}
+.rank{grid-template-columns:auto minmax(0,1fr) auto}
+.introrow{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,40px)}
+.introrow .pol{width:clamp(130px,22vw,210px)}
+.fgal button.cut{background:var(--card)}
+.fgal button.cut img{object-fit:contain;padding:8px}
+@media (max-width:640px){.rank{grid-template-columns:auto minmax(0,1fr)}.rank .pol{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header>
+  <div class="brand"><span id="brandAstro"></span><h1 id="h1">Felix 的太空探险</h1></div>
+  <div class="pill" id="starPill"><i data-ic="starf"></i><span id="starN">0</span><span id="rankT"></span></div>
+  <div class="seg" role="group" aria-label="Language"><button data-l="zh">中</button><button data-l="both">中+EN</button><button data-l="en">EN</button></div>
+  <button class="iconbtn" id="snd" aria-label="Sound"></button>
+</header>
+<main>
+  <section id="s-map" class="screen">
+    <div class="mapbar"><p class="hint" data-zh="点一个星球，宇航员就会飞过去！" data-en="Tap a planet and the astronaut will fly there!"></p><button id="mic" class="micb" hidden><i data-ic="mic"></i><span data-zh="说星球名字" data-en="Say a planet"></span></button><button id="fmapBtn" class="micb alt"></button><span id="heard"></span></div>
+    <div class="space" id="space"><div class="track" id="track"></div></div>
+  </section>
+  <section id="s-planet" class="screen">
+    <div class="pl">
+      <div class="stage" id="stage"><canvas id="globe" aria-label="planet"></canvas><div id="spots"></div><button class="lander" id="lander" aria-label="astronaut"></button></div>
+      <div class="info">
+        <h2 id="pName" class="ptitle"></h2>
+        <div class="card"><p id="fact" class="fact"></p>
+          <div class="fnav"><button class="round" id="prevF" aria-label="previous"><i data-ic="left"></i></button><div class="dots" id="dots"></div><button class="round" id="sayF" aria-label="say again"><i data-ic="speaker"></i></button><button class="round main" id="nextF" aria-label="next"><i data-ic="right"></i></button></div>
+        </div>
+        <div id="found" class="found"></div>
+        <div class="chips" id="chips"></div>
+        <div class="card fcard" id="fArt"></div>
+        <div class="acts"><button class="btn" id="toMap"><i data-ic="map"></i><span data-zh="星图" data-en="Map"></span></button><button class="btn" id="toDraw"><i data-ic="brush"></i><span data-zh="画它" data-en="Draw it"></span></button><button class="btn main" id="nextStop"></button></div>
+      </div>
+    </div>
+  </section>
+  <section id="s-draw" class="screen">
+    <div class="dw">
+      <aside class="ref"><div class="pick" id="refPick"></div><div class="refart" id="refArt"></div><div><div class="steps" id="steps"></div><p id="stepTxt" class="steptxt"></p></div></aside>
+      <div class="board"><div class="paper"><div class="trace" id="trace"></div><canvas id="paint"></canvas></div><div class="tools" id="colors"></div><div class="tools" id="tools"></div></div>
+    </div>
+  </section>
+  <section id="s-play" class="screen"><div class="wrap">
+    <div id="playMenu"><h2 class="sec" data-zh="玩个游戏吧！" data-en="Let's play!"></h2>
+      <div class="games">
+        <button class="gcard" data-start="quiz"><span id="artQuiz"></span><span data-zh="星球问答" data-en="Planet quiz"></span><small data-zh="听问题，点对的星球" data-en="Listen and tap the right one"></small></button>
+        <button class="gcard" data-start="dist"><span id="artDist"></span><span data-zh="排排队" data-en="Line up"></span><small data-zh="从离太阳最近的开始" data-en="Closest to the Sun first"></small></button>
+        <button class="gcard" data-start="size"><span id="artSize"></span><span data-zh="比大小" data-en="Small to big"></span><small data-zh="从最小排到最大" data-en="Smallest to biggest"></small></button>
+      </div></div>
+    <div id="game" hidden></div>
+  </div></section>
+  <section id="s-wiki" class="screen"><div class="wrap"><h2 class="sec" data-zh="宇宙百科" data-en="Space book"></h2><p class="lead" data-zh="点一张卡片，听更多宇宙的秘密。" data-en="Tap a card to hear more space secrets."></p><div class="grid" id="wikiGrid"></div></div></section>
+  <section id="s-book" class="screen"><div class="wrap" id="book"></div></section>
+</main>
+<nav>
+  <button data-go="map"><i data-ic="map"></i><span data-zh="星图" data-en="Map"></span></button>
+  <button data-go="draw"><i data-ic="brush"></i><span data-zh="画画" data-en="Draw"></span></button>
+  <button data-go="play"><i data-ic="play"></i><span data-zh="游戏" data-en="Play"></span></button>
+  <button data-go="wiki"><i data-ic="book"></i><span data-zh="百科" data-en="Learn"></span></button>
+  <button data-go="book"><i data-ic="medal"></i><span data-zh="徽章" data-en="Badges"></span></button>
+</nav>
+<div class="intro" id="intro"><div><div class="introrow"><div id="introAstro"></div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption data-zh="长大要当宇航员！" data-en="Future astronaut!"></figcaption></figure></div><h2 id="introT">Felix 的太空探险</h2><p data-zh="小小宇航员，准备好了吗？" data-en="Little astronaut, are you ready?"></p><button class="go" id="goBtn" data-zh="出发！" data-en="Let's go!"></button></div></div>
+<div id="modal" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><div class="mart" id="mArt"></div><h3 id="mTitle"></h3><div id="mText" class="mtext"></div><div class="mnav" id="mNav"></div><div class="mbtns" id="mBtns"></div></div></div>
+<div id="count"></div><div id="toast" hidden></div>
+<canvas id="fx"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DPR=Math.min(2,window.devicePixelRatio||1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- state ---------- */
+const KEY='felix-space-v1';
+const S={name:'Felix',lang:'both',sound:true,stars:0,facts:{},finds:{},badges:{},wiki:{},photo:'',gallery:[],last:'earth',fmap:true,cartoon:false};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(S.gallery.length>1){S.gallery.pop();save()}}}
+
+/* ---------- content ---------- */
+const B={
+sun:{zh:'太阳',en:'Sun',en2:'the Sun',km:696340,ord:0,c:'#ffc93c',col:['黄色和橙色','yellow and orange'],draw:['在圆圈外面画一圈火焰一样的光芒','Draw flame-like rays all around it'],al:['太阳','sun'],
+ facts:[['太阳是一颗恒星，自己会发光发热。','The Sun is a star. It makes its own light and heat.'],['太阳是太阳系的中心，所有行星都绕着它转。','The Sun is the center of the Solar System. All the planets go around it.'],['太阳超级大，里面能装下一百多万个地球！','The Sun is huge. Over a million Earths could fit inside!'],['太阳光跑到地球，大约要8分钟。','Sunlight takes about 8 minutes to reach Earth.'],['千万不要直接看太阳，会伤到眼睛哦。','Never look straight at the Sun. It can hurt your eyes.']],
+ finds:[['sunbig','太阳上会喷出像火焰拱门一样的日珥。','Giant loops of glowing gas called prominences leap off the Sun.'],['hot','太阳表面大约有5500度，比烤箱热好多好多！','The Sun’s surface is about 5,500 degrees, much hotter than an oven!'],['tree','植物要晒太阳才能长大。','Plants need sunlight to grow.']]},
+mercury:{zh:'水星',en:'Mercury',km:2440,ord:1,c:'#a8a29b',col:['灰色','grey'],draw:['点上一些圆圆的陨石坑','Add some round craters'],al:['水星','mercury'],
+ facts:[['水星是离太阳最近的行星。','Mercury is the closest planet to the Sun.'],['水星是最小的行星，只比月亮大一点点。','Mercury is the smallest planet, just a little bigger than our Moon.'],['水星跑得最快，绕太阳一圈只要88天。','Mercury is the fastest. It goes around the Sun in just 88 days.'],['水星白天特别热，晚上特别冷。','Mercury is super hot in the day and freezing cold at night.'],['水星没有月亮。','Mercury has no moons.']],
+ finds:[['crater','好多陨石坑！太空里的石头撞上来，留下了圆圆的坑。','Lots of craters! Space rocks crashed here and left round holes.'],['sunbig','在水星上看，太阳差不多比在地球上看大三倍！','From Mercury, the Sun looks about three times bigger than from Earth!'],['cold','水星几乎没有空气，所以晚上留不住热量。','Mercury has almost no air, so it can’t stay warm at night.']]},
+venus:{zh:'金星',en:'Venus',km:6052,ord:2,c:'#f0c96d',col:['黄色','yellow'],draw:['画几条弯弯的云','Draw some curly clouds'],al:['金星','venus'],
+ facts:[['金星是离太阳第二近的行星。','Venus is the second planet from the Sun.'],['金星是最热的行星，比水星还要热！','Venus is the hottest planet, even hotter than Mercury!'],['金星和地球差不多大，像地球的双胞胎。','Venus is almost the same size as Earth, like a twin.'],['金星是夜空里最亮的行星，也叫“启明星”。','Venus is the brightest planet in the night sky. People call it the Morning Star.'],['金星是倒着转的，太阳从西边升起来。','Venus spins backwards, so the Sun rises in the west.']],
+ finds:[['cloud','厚厚的黄色云把金星包起来，像一床大被子。','Thick yellow clouds wrap Venus like a big blanket.'],['volcano','金星上有很多很多火山。','Venus has lots and lots of volcanoes.'],['clock','金星上的一天，比它的一年还要长！','A day on Venus is longer than its year!']]},
+earth:{zh:'地球',en:'Earth',km:6371,ord:3,c:'#2f7fd6',col:['蓝色','blue'],draw:['画绿色的陆地和白色的云','Draw green land and white clouds'],al:['地球','earth'],
+ facts:[['地球是我们的家！','Earth is our home!'],['地球是离太阳第三近的行星。','Earth is the third planet from the Sun.'],['地球是我们知道的唯一有生命的星球。','Earth is the only planet we know that has life.'],['地球自己转一圈是一天，绕太阳一圈是一年。','Earth spins once a day and goes around the Sun once a year.'],['地球有一个好朋友：月亮。','Earth has one best friend: the Moon.']],
+ finds:[['ocean','地球上大部分地方是蓝色的大海。','Most of Earth is covered by blue oceans.'],['tree','森林、动物和人都住在地球上。','Forests, animals and people all live on Earth.'],['cloud','白白的云会下雨，给植物喝水。','White clouds bring rain to give plants a drink.']]},
+moon:{zh:'月亮',en:'Moon',en2:'the Moon',km:1737,ord:3.5,c:'#c9c6bf',col:['灰色','grey'],draw:['画一些灰色的陨石坑','Draw some grey craters'],al:['月亮','月球','moon'],
+ facts:[['月亮是地球的卫星，一直绕着地球转。','The Moon is Earth’s satellite. It goes around and around Earth.'],['月亮自己不会发光，它反射太阳的光。','The Moon doesn’t make light. It reflects light from the Sun.'],['月亮上没有空气，也没有风。','There is no air and no wind on the Moon.'],['1969年，宇航员第一次走上了月亮。','In 1969, astronauts walked on the Moon for the first time.']],
+ finds:[['foot','宇航员的脚印还留在月亮上，因为没有风把它吹走。','Astronauts’ footprints are still there, because no wind blows them away.'],['rover','中国的玉兔号月球车，去过月亮的背面探险。','China’s Yutu rover explored the far side of the Moon.'],['crater','月亮上到处都是陨石坑。','The Moon is covered in craters.']]},
+mars:{zh:'火星',en:'Mars',km:3390,ord:4,c:'#d4572a',col:['橙红色','orange-red'],draw:['加几块深色斑点，顶上画白色的冰帽','Add dark patches and a white ice cap on top'],al:['火星','mars'],
+ facts:[['火星是离太阳第四近的行星。','Mars is the fourth planet from the Sun.'],['火星是红色的，因为它的土像生锈的铁。','Mars is red because its dirt is like rusty iron.'],['火星有两个小月亮：火卫一和火卫二。','Mars has two little moons: Phobos and Deimos.'],['火星上有太阳系最高的火山：奥林帕斯山。','Mars has the tallest volcano in the Solar System: Olympus Mons.'],['也许有一天，宇航员会登上火星！','One day, astronauts might land on Mars!']],
+ finds:[['rover','祝融号和毅力号探测车正在火星上探险。','Rovers like Zhurong and Perseverance explore Mars.'],['dust','火星上会刮很大很大的沙尘暴。','Mars has giant dust storms.'],['ice','火星的南北两极有白色的冰帽。','Mars has white ice caps at its top and bottom.']]},
+jupiter:{zh:'木星',en:'Jupiter',km:69911,ord:5,c:'#e8c9a0',col:['浅橙色','light orange'],draw:['画几条横条纹，再加一个红色大斑点','Draw stripes across, then a big red spot'],al:['木星','jupiter'],
+ facts:[['木星是最大的行星！','Jupiter is the biggest planet!'],['木星里面能装下一千多个地球。','More than a thousand Earths could fit inside Jupiter.'],['木星是气体巨行星，没有可以站的地面。','Jupiter is a gas giant. There is no ground to stand on.'],['木星转得最快，一天只有大约10个小时。','Jupiter spins the fastest. A day there is only about 10 hours.'],['木星有很多很多卫星，有90多颗！','Jupiter has lots of moons, more than 90!']],
+ finds:[['storm','大红斑是一个超级大风暴，比地球还大！','The Great Red Spot is a giant storm bigger than Earth!'],['wind','木星的条纹是一圈一圈的云带。','Jupiter’s stripes are bands of clouds.'],['moons','木星的卫星欧罗巴，冰下面可能藏着大海。','Under the ice of Jupiter’s moon Europa, there may be an ocean.']]},
+saturn:{zh:'土星',en:'Saturn',km:58232,ord:6,c:'#ecd39b',col:['浅黄色','pale yellow'],draw:['画一个斜斜的大光环','Draw a big tilted ring'],al:['土星','saturn'],
+ facts:[['土星是第六颗行星，有最漂亮的光环。','Saturn is the sixth planet, with the most beautiful rings.'],['土星的光环是由冰块和石头组成的。','Saturn’s rings are made of ice and rock.'],['土星是第二大的行星。','Saturn is the second biggest planet.'],['土星很轻，如果有一个超级大浴缸，它能浮起来！','Saturn is so light it could float in a giant bathtub!'],['土星有100多颗卫星。','Saturn has more than 100 moons.']],
+ finds:[['ring','光环里的冰块，有的小得像沙子，有的大得像房子。','Some ring pieces are as small as sand, some as big as a house.'],['moons','土星的卫星泰坦，有厚厚的空气和湖泊。','Saturn’s moon Titan has thick air and lakes.'],['wind','土星的北极有一个六边形的风暴。','Saturn has a six-sided storm at its north pole.']]},
+uranus:{zh:'天王星',en:'Uranus',km:25362,ord:7,c:'#93dde2',col:['浅蓝绿色','light blue-green'],draw:['画一个竖着的细光环','Draw a thin ring standing up'],al:['天王星','uranus'],
+ facts:[['天王星是离太阳第七近的行星。','Uranus is the seventh planet from the Sun.'],['天王星是躺着转的，像一个滚动的球。','Uranus spins on its side, like a rolling ball.'],['天王星是蓝绿色的冰巨星。','Uranus is a blue-green ice giant.'],['天王星绕太阳一圈要84年！','Uranus takes 84 years to go around the Sun!']],
+ finds:[['spin','看！天王星侧着身子在转圈。','Look! Uranus is rolling on its side.'],['cold','天王星非常非常冷。','Uranus is very, very cold.'],['ring','天王星也有细细的光环。','Uranus has thin rings too.']]},
+neptune:{zh:'海王星',en:'Neptune',km:24622,ord:8,c:'#3d67e0',col:['深蓝色','deep blue'],draw:['画几条白色的风和一个深色斑点','Draw white wind streaks and a dark spot'],al:['海王星','neptune'],
+ facts:[['海王星是离太阳最远的行星。','Neptune is the farthest planet from the Sun.'],['海王星是深蓝色的。','Neptune is deep blue.'],['海王星的风是太阳系里最快的。','Neptune has the fastest winds in the Solar System.'],['海王星绕太阳一圈要165年！','Neptune takes 165 years to go around the Sun!']],
+ finds:[['wind','海王星的风比喷气式飞机还要快。','Neptune’s winds are faster than a jet plane.'],['storm','海王星上出现过一个大黑斑风暴。','Neptune once had a storm called the Great Dark Spot.'],['moons','海王星的卫星特里同，是倒着绕圈的。','Neptune’s moon Triton goes around backwards.']]},
+pluto:{zh:'冥王星',en:'Pluto',km:1188,ord:9,c:'#d3b791',col:['浅棕色','light brown'],draw:['画一个白色的爱心','Draw a white heart'],al:['冥王星','pluto'],
+ facts:[['冥王星是一颗矮行星。','Pluto is a dwarf planet.'],['冥王星比月亮还要小。','Pluto is smaller than our Moon.'],['冥王星离太阳非常远，非常冷。','Pluto is very far from the Sun and very cold.'],['冥王星绕太阳一圈要248年。','Pluto takes 248 years to go around the Sun.']],
+ finds:[['heart','冥王星上有一个大大的爱心！','Pluto has a giant heart on it!'],['rocket','2015年，新视野号飞船飞过冥王星，拍了好多照片。','In 2015, the New Horizons spacecraft flew past Pluto and took pictures.'],['moons','冥王星有五个卫星，最大的叫卡戎。','Pluto has five moons. The biggest one is Charon.']]}
+};
+for(const k in B)if(!B[k].en2)B[k].en2=B[k].en;
+const ORDER=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto'];
+const PL=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+const FA={mercury:3,venus:4,earth:3,mars:3,jupiter:2,saturn:2,uranus:2,neptune:1};
+const fart=(id,i=0)=>`img/${id}-${i+1}.webp`;
+const FART=[{src:'img/poster.jpg',zh:'我的太阳系大画',en:'My solar system poster'},{src:'img/sheet.jpg',zh:'水彩星球',en:'Watercolor planets'}];
+for(const id in FA)for(let i=0;i<FA[id];i++)FART.push({src:fart(id,i),id});
+
+const TOP=[
+ {id:'asteroid',zh:'小行星带',en:'Asteroid belt',f:[['在火星和木星之间，有好多好多石头在绕着太阳转，这就是小行星带。','Between Mars and Jupiter, lots of space rocks go around the Sun. That’s the asteroid belt.'],['最大的那颗叫谷神星，它也是一颗矮行星。','The biggest one is Ceres. It’s a dwarf planet too.']]},
+ {id:'comet',zh:'彗星',en:'Comets',f:[['彗星像一个脏脏的大雪球。','A comet is like a big dirty snowball.'],['靠近太阳的时候，它会长出长长的、发光的尾巴。','When it gets close to the Sun, it grows a long glowing tail.'],['哈雷彗星每76年回来一次。','Halley’s Comet comes back every 76 years.']]},
+ {id:'stars',zh:'星座',en:'Constellations',f:[['星座就是把星星连起来的图案，像连线游戏一样。','Constellations are star pictures, like a connect-the-dots game.'],['北斗七星有七颗星星，像一把大勺子。','The Big Dipper has seven stars shaped like a big spoon.'],['在南边的夜空里，可以看到南十字座。','In the southern sky, you can see the Southern Cross.']]},
+ {id:'galaxy',zh:'银河系',en:'Milky Way',f:[['我们的太阳住在一个叫银河系的星系里。','Our Sun lives in a galaxy called the Milky Way.'],['银河系里有一千多亿颗星星！','The Milky Way has more than 100 billion stars!'],['银河系的样子像一个旋转的大风车。','The Milky Way is shaped like a giant spinning pinwheel.']]},
+ {id:'blackhole',zh:'黑洞',en:'Black holes',f:[['黑洞的引力特别特别大，连光都跑不出来。','A black hole pulls so hard that not even light can get out.'],['2019年，科学家第一次拍到了黑洞的照片。','In 2019, scientists took the first picture of a black hole.']]},
+ {id:'astro',zh:'宇航员的生活',en:'Astronaut life',f:[['在太空里，宇航员会飘起来。','In space, astronauts float around.'],['他们睡在绑在墙上的睡袋里。','They sleep in sleeping bags tied to the wall.'],['宇航服给他们空气，还能挡住冷和热。','Spacesuits give them air and protect them from cold and heat.'],['中国的宇航员叫航天员。杨利伟是第一位飞上太空的中国航天员。','Chinese astronauts are called taikonauts. Yang Liwei was the first one in space.']]},
+ {id:'rocket',zh:'火箭',en:'Rockets',f:[['火箭向下喷火，就能往上飞。','A rocket pushes fire down so it can go up.'],['发射前要倒数：三、二、一，发射！','Before launch we count down: three, two, one, blast off!'],['中国的长征火箭把航天员送上太空。','China’s Long March rockets carry astronauts into space.']]},
+ {id:'station',zh:'空间站',en:'Space station',f:[['空间站是太空里的房子，宇航员住在里面做实验。','A space station is a home in space where astronauts live and do experiments.'],['国际空间站大约90分钟就绕地球一圈。','The International Space Station goes around Earth about every 90 minutes.'],['中国有自己的天宫空间站。','China has its own space station called Tiangong.']]},
+ {id:'gravity',zh:'重力',en:'Gravity',f:[['重力会把东西往下拉，所以苹果会掉到地上。','Gravity pulls things down. That’s why apples fall to the ground.'],['月亮上的重力很小，你能跳得比在地球上高六倍！','Gravity on the Moon is weak. You could jump six times higher than on Earth!']]},
+ {id:'daynight',zh:'白天和黑夜',en:'Day and night',f:[['地球一直在转圈圈。','Earth is always spinning.'],['对着太阳的一边是白天，背着太阳的一边是黑夜。','The side facing the Sun has day. The other side has night.'],['你睡觉的时候，地球另一边的小朋友正在玩呢！','When you are sleeping, kids on the other side of Earth are playing!']]}
+];
+
+const TRAITS=[['saturn','哪个星球有漂亮的光环？','Which planet has beautiful rings?'],['mars','哪个是红色星球？','Which one is the Red Planet?'],['earth','哪个是我们的家？','Which one is our home?'],['jupiter','哪个星球有大红斑？','Which planet has the Great Red Spot?'],['uranus','哪个星球躺着转圈？','Which planet spins on its side?'],['venus','哪个是最热的行星？','Which is the hottest planet?'],['mercury','哪个行星离太阳最近？','Which planet is closest to the Sun?'],['neptune','哪个行星离太阳最远？','Which planet is farthest from the Sun?'],['pluto','哪个是身上有爱心的矮行星？','Which dwarf planet has a heart on it?'],['sun','哪个是会发光的恒星？','Which one is a shining star?'],['moon','宇航员在哪里留下了脚印？','Where did astronauts leave footprints?'],['jupiter','哪个是最大的行星？','Which is the biggest planet?']];
+const CHEERS=[['太棒了，{n}！','Great job, {n}!'],['你真厉害！','You are amazing!'],['答对啦！','That’s right!'],['好聪明的宇航员！','What a smart astronaut!']];
+const RANKS=[{min:0,zh:'见习宇航员',en:'Space Cadet'},{min:10,zh:'小小宇航员',en:'Little Astronaut'},{min:30,zh:'太空探险家',en:'Space Explorer'},{min:60,zh:'飞船船长',en:'Rocket Captain'},{min:100,zh:'银河指挥官',en:'Galaxy Commander'}];
+const OT={dist:['从离太阳最近的开始，按顺序点一点星球！','Tap the planets in order, starting with the one closest to the Sun!'],size:['从最小的星球开始，一直排到最大的！','Line them up from the smallest planet to the biggest!']};
+
+/* ---------- text & speech ---------- */
+const nmT=s=>s.replaceAll('{n}',esc(S.name||'Felix'));
+const nmS=s=>s.replaceAll('{n}',S.name||'Felix');
+const tx=(zh,en)=>S.lang==='zh'?`<span class="zh">${nmT(zh)}</span>`:S.lang==='en'?`<span class="zh">${nmT(en)}</span>`:`<span class="zh">${nmT(zh)}</span><span class="en">${nmT(en)}</span>`;
+const L=(zh,en)=>S.lang==='zh'?zh:S.lang==='en'?en:zh+' '+en;
+const SY=window.speechSynthesis;let VO=[];
+const lv=()=>{try{VO=SY.getVoices()}catch(e){}};if(SY){lv();try{SY.onvoiceschanged=lv}catch(e){}}
+function voice(l){const lo=l.toLowerCase(),n=v=>v.lang.replace('_','-').toLowerCase();return VO.find(v=>n(v)===lo&&/tingting|samantha|premium|enhanced|natural/i.test(v.name))||VO.find(v=>n(v)===lo)||VO.find(v=>n(v).startsWith(lo.slice(0,2)))}
+function say(zh,en,queue){if(!S.sound||!SY)return;try{if(!queue)SY.cancel();const parts=[];if(S.lang!=='en'&&zh)parts.push([zh,'zh-CN']);if(S.lang!=='zh'&&en)parts.push([en,'en-US']);for(const[t,l]of parts){const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;u.rate=l==='zh-CN'?0.92:0.88;u.pitch=1.1;SY.speak(u)}}catch(e){}}
+
+/* ---------- sound effects ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,d=0.15,type='sine',when=0,vol=0.16){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.05)}
+const SFX={tap:()=>tone(660,0.08,'triangle',0,0.1),ding:()=>{tone(880,0.15);tone(1320,0.3,'sine',0.1)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.35,'triangle',i*0.12)),no:()=>{tone(300,0.15,'square',0,0.05);tone(220,0.22,'square',0.15,0.05)},beep:()=>tone(520,0.12,'square',0,0.06),
+ go:()=>{const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(800,t+1.3);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.15);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.5)}};
+
+/* ---------- icons & art ---------- */
+const ICP={map:'<circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-20 12 12)"/>',brush:'<path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 0-3.5 1.6-3.5 3.6V20h3.9c2 0 3.6-1.5 3.6-3.5"/>',play:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="14" r=".6"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',medal:'<circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6"/><path d="M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',left:'<path d="M15 4.5L7.5 12l7.5 7.5"/>',right:'<path d="M9 4.5l7.5 7.5L9 19.5"/>',undo:'<path d="M9 5L4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-2"/>',eraser:'<path d="M15.5 4l5 5L11 18.5H6L3.5 16z"/><path d="M10 9.5l5 5M6 18.5h14"/>',bucket:'<path d="M4 11l7-7 7 7-7 7z"/><path d="M4 11h14"/><path d="M20 14.5s2 2.4 2 3.8a2 2 0 0 1-4 0c0-1.4 2-3.8 2-3.8z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',eye:'<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',rocket:'<path d="M12 2.5c3 2 4.8 5.6 4.8 9.6L15 16H9l-1.8-3.9C7.2 8.1 9 4.5 12 2.5z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9 16l-2.5 3.5M15 16l2.5 3.5M12 17v4"/>'};
+function ic(n,cls=''){if(n==='starf')return`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.3l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.1l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>`;return`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`}
+
+const rays=(cx,cy,r0,r1,col,n=12)=>{let s='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,p=(ang,r)=>`${(cx+Math.cos(ang)*r).toFixed(1)},${(cy+Math.sin(ang)*r).toFixed(1)}`;s+=`<polygon points="${p(a-0.15,r0)} ${p(a,r1)} ${p(a+0.15,r0)}" fill="${col}"/>`}return s};
+const ART={
+crater:'<circle cx="60" cy="60" r="52" fill="#a39e98"/><circle cx="42" cy="46" r="16" fill="#7d7873"/><circle cx="45" cy="43" r="13" fill="#8f8a84"/><circle cx="80" cy="76" r="12" fill="#7d7873"/><circle cx="82" cy="74" r="9" fill="#8f8a84"/><circle cx="48" cy="88" r="7" fill="#7d7873"/><circle cx="86" cy="38" r="5" fill="#7d7873"/>',
+sunbig:rays(60,60,38,56,'#ff9f1c')+'<circle cx="60" cy="60" r="38" fill="#ffc93c"/><circle cx="60" cy="60" r="28" fill="#ffe27a"/>',
+hot:'<path d="M88 30q8 10 0 20t0 20" stroke="#ff9f43" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="44" y="12" width="24" height="72" rx="12" fill="#fff"/><rect x="51" y="34" width="10" height="56" rx="5" fill="#ff5a4e"/><circle cx="56" cy="92" r="18" fill="#ff5a4e"/>',
+cold:'<g stroke="#bfe9ff" stroke-width="7" stroke-linecap="round"><path d="M60 14v92M20 37l80 46M20 83l80-46"/><path d="M48 22l12 12 12-12M48 98l12-12 12 12"/></g>',
+cloud:'<g fill="#f6e3a6"><circle cx="40" cy="66" r="20"/><circle cx="64" cy="52" r="27"/><circle cx="88" cy="68" r="18"/><rect x="22" y="64" width="84" height="24" rx="12"/></g><g fill="#fff3cf"><circle cx="56" cy="46" r="9"/></g>',
+volcano:'<path d="M10 104L46 42h28l36 62z" fill="#8a5a3c"/><path d="M46 42h28l-6 12H52z" fill="#ff6b3d"/><path d="M52 38c-5-10 3-18 8-28 5 10 13 18 8 28z" fill="#ffb23d"/>',
+ocean:'<rect x="10" y="14" width="100" height="92" rx="22" fill="#2b74cf"/><g stroke="#bfe6ff" stroke-width="6" fill="none" stroke-linecap="round"><path d="M18 46q10-10 21 0t21 0 21 0 21 0"/><path d="M18 74q10-10 21 0t21 0 21 0 21 0"/></g>',
+tree:'<rect x="54" y="70" width="12" height="36" rx="4" fill="#8d5a34"/><circle cx="60" cy="50" r="30" fill="#4caf50"/><circle cx="42" cy="64" r="16" fill="#43a047"/><circle cx="78" cy="64" r="16" fill="#43a047"/><circle cx="50" cy="40" r="6" fill="#81c784"/>',
+foot:'<rect x="34" y="12" width="52" height="96" rx="26" fill="#c9c7c0"/><g stroke="#8f8c85" stroke-width="5"><path d="M42 30h36M40 44h40M40 58h40M42 80h36M44 94h32"/></g>',
+rover:'<rect x="70" y="20" width="6" height="22" fill="#9ea3b5"/><circle cx="73" cy="18" r="8" fill="#e9e9ef"/><rect x="18" y="38" width="84" height="8" rx="3" fill="#3d5afe"/><rect x="26" y="46" width="68" height="30" rx="6" fill="#e9e9ef"/><g fill="#444"><circle cx="34" cy="88" r="11"/><circle cx="60" cy="88" r="11"/><circle cx="86" cy="88" r="11"/></g><g fill="#999"><circle cx="34" cy="88" r="4"/><circle cx="60" cy="88" r="4"/><circle cx="86" cy="88" r="4"/></g>',
+storm:'<ellipse cx="60" cy="60" rx="52" ry="34" fill="#c0563a"/><ellipse cx="60" cy="60" rx="36" ry="22" fill="#d97758"/><ellipse cx="60" cy="60" rx="18" ry="10" fill="#efa07f"/>',
+ice:'<circle cx="60" cy="64" r="46" fill="#c1440e"/><path d="M27 32a46 46 0 0 1 66 0q-33 16-66 0z" fill="#fff"/><ellipse cx="46" cy="72" rx="14" ry="8" fill="#8e3414"/>',
+moons:'<circle cx="42" cy="68" r="28" fill="#cfcac0"/><circle cx="34" cy="60" r="6" fill="#b1aba1"/><circle cx="52" cy="80" r="4" fill="#b1aba1"/><circle cx="90" cy="36" r="15" fill="#e7dcc4"/><path d="M80 30q10 4 18 0" stroke="#c9b99a" stroke-width="3" fill="none"/>',
+ring:'<path d="M7 64a53 15 0 0 1 106 0" fill="none" stroke="#d9bf86" stroke-width="8"/><circle cx="60" cy="60" r="30" fill="#f0dcae"/><path d="M32 54h56M31 66h58" stroke="#d9b779" stroke-width="5"/><path d="M7 64a53 15 0 0 0 106 0" fill="none" stroke="#d9bf86" stroke-width="8"/>',
+wind:'<g stroke="#bfe6ff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M12 44h62a12 12 0 1 0-12-12"/><path d="M12 64h80a12 12 0 1 1-12 12"/><path d="M12 84h40"/></g>',
+heart:'<circle cx="60" cy="60" r="54" fill="#c9a982"/><path d="M60 98C26 74 16 52 30 36c11-12 25-7 30 5 5-12 19-17 30-5 14 16 4 38-30 62z" fill="#fbf3e8"/>',
+clock:'<circle cx="60" cy="60" r="46" fill="#fff"/><circle cx="60" cy="60" r="46" fill="none" stroke="#f3b33d" stroke-width="8"/><path d="M60 30v30l18 12" stroke="#333" stroke-width="7" stroke-linecap="round" fill="none"/>',
+dust:'<circle cx="60" cy="60" r="50" fill="#e07a43"/><path d="M24 52c14-20 50-22 66-4M28 78c16-12 44-12 62 2" stroke="#f6c39d" stroke-width="8" fill="none" stroke-linecap="round"/><g fill="#f6c39d"><circle cx="90" cy="30" r="4"/><circle cx="100" cy="44" r="3"/></g>',
+spin:'<circle cx="56" cy="60" r="34" fill="#9fe0e4"/><ellipse cx="56" cy="60" rx="9" ry="52" fill="none" stroke="#e6fbfb" stroke-width="4"/><path d="M100 38a46 46 0 0 1 0 44" stroke="#ff6b5b" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M90 76l10 8 6-11" stroke="#ff6b5b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+rocket:'<path d="M60 8c18 14 26 36 22 64H38c-4-28 4-50 22-64z" fill="#f1f1f6"/><circle cx="60" cy="42" r="10" fill="#8fd3ff" stroke="#2b3a8f" stroke-width="4"/><path d="M38 70L22 92l18-4zM82 70l16 22-18-4z" fill="#ff6b5b"/><path d="M48 72h24l-4 12H52z" fill="#9ea3b5"/><path d="M52 86c0 10 8 24 8 24s8-14 8-24z" fill="#ffb23d"/>',
+asteroid:'<path d="M20 40l14-12 18 6 4 16-12 12-20-4z" fill="#8d7b6a"/><path d="M66 22l16-4 10 12-8 14-16-4z" fill="#a08c78"/><path d="M58 64l22-8 20 10 2 20-18 14-22-6-8-16z" fill="#7a6857"/><circle cx="30" cy="86" r="8" fill="#9b8a77"/><circle cx="100" cy="40" r="5" fill="#9b8a77"/>',
+comet:'<path d="M8 14L90 72 76 92z" fill="#8fd3ff" opacity=".45"/><path d="M20 10L92 76 82 88z" fill="#d7f0ff" opacity=".7"/><circle cx="88" cy="84" r="15" fill="#fff"/><circle cx="84" cy="80" r="5" fill="#d7f0ff"/>',
+stars:'<g stroke="#8fd3ff" stroke-width="3" fill="none"><path d="M12 30L32 32 48 40 62 52 66 80 98 84 100 56 62 52"/></g><g fill="#ffd34d"><circle cx="12" cy="30" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="48" cy="40" r="5"/><circle cx="62" cy="52" r="6"/><circle cx="66" cy="80" r="6"/><circle cx="98" cy="84" r="6"/><circle cx="100" cy="56" r="6"/></g>',
+galaxy:'<g fill="none" stroke-linecap="round"><path d="M60 60c22-28 54-6 44 18-8 18-36 22-50 10" stroke="#b9c7ff" stroke-width="10" opacity=".85"/><path d="M60 60c-22 28-54 6-44-18 8-18 36-22 50-10" stroke="#ffd6f2" stroke-width="10" opacity=".85"/></g><circle cx="60" cy="60" r="15" fill="#fff3c4"/><g fill="#fff"><circle cx="22" cy="20" r="2"/><circle cx="100" cy="24" r="2.5"/><circle cx="16" cy="98" r="2"/><circle cx="104" cy="100" r="2"/></g>',
+blackhole:'<path d="M6 62a54 16 0 0 1 108 0" fill="none" stroke="#ff9f43" stroke-width="9"/><circle cx="60" cy="58" r="32" fill="#ffb84d"/><circle cx="60" cy="58" r="25" fill="#000"/><path d="M6 62a54 16 0 0 0 108 0" fill="none" stroke="#ffd27a" stroke-width="9"/>',
+station:'<g fill="#3d5afe"><rect x="6" y="38" width="30" height="44"/><rect x="84" y="38" width="30" height="44"/></g><g stroke="#8fa2ff" stroke-width="2"><path d="M6 52h30M6 68h30M21 38v44M84 52h30M84 68h30M99 38v44"/></g><rect x="36" y="56" width="48" height="8" fill="#c7c9d6"/><rect x="46" y="44" width="28" height="32" rx="7" fill="#e9e9ef"/><circle cx="60" cy="60" r="5" fill="#8fd3ff"/>',
+gravity:'<path d="M60 46c-16-10-38 0-36 24 2 22 18 36 36 30 18 6 34-8 36-30 2-24-20-34-36-24z" fill="#e53935"/><path d="M60 46c0-10 4-17 10-21" stroke="#6d4c41" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 32c8-8 19-6 21-2-6 6-15 6-21 2z" fill="#66bb6a"/><path d="M104 16v28m-8-8 8 8 8-8" stroke="#8fd3ff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+daynight:'<circle cx="18" cy="22" r="12" fill="#ffc93c"/><circle cx="66" cy="64" r="44" fill="#2f7fd6"/><path d="M30 50c10-8 22-4 24 6s-8 16-16 14-14-12-8-20z" fill="#4caf50"/><path d="M66 20a44 44 0 0 1 0 88z" fill="#0b1440" opacity=".82"/><circle cx="92" cy="48" r="2.5" fill="#fff"/><circle cx="84" cy="84" r="2" fill="#fff"/>'
+};
+const art=n=>n==='astro'?astro():`<svg viewBox="0 0 120 120" aria-hidden="true">${ART[n]||''}</svg>`;
+
+let aN=0;
+function astro(cls='',mood='smile'){const u='a'+(++aN),src=S.photo||(S.cartoon?'':`img/face-${mood}.jpg`);
+ const face=src?`<image href="${esc(src)}" x="31" y="20" width="38" height="34" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u}c)"/>`:`<g clip-path="url(#${u}c)"><rect x="28" y="18" width="44" height="40" fill="#ffd9b8"/><path d="M30 28c6-12 34-12 40 0v-10H30z" fill="#4a2f1c"/><circle cx="43" cy="37" r="3" fill="#2b2b2b"/><circle cx="57" cy="37" r="3" fill="#2b2b2b"/><circle cx="44" cy="36" r="1" fill="#fff"/><circle cx="58" cy="36" r="1" fill="#fff"/><path d="M44 44q6 5 12 0" stroke="#2b2b2b" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="37" cy="43" r="3" fill="#ff9fa0" opacity=".7"/><circle cx="63" cy="43" r="3" fill="#ff9fa0" opacity=".7"/></g>`;
+ return`<svg class="astrosvg ${cls}" viewBox="0 0 100 124" aria-hidden="true"><defs><clipPath id="${u}c"><ellipse cx="50" cy="37" rx="19" ry="17"/></clipPath></defs>
+<g class="flame"><path d="M28 96c-4 10 0 20 6 27 2-9 6-15 4-27z" fill="#ffb23d"/><path d="M72 96c4 10 0 20-6 27-2-9-6-15-4-27z" fill="#ffb23d"/></g>
+<rect x="21" y="56" width="58" height="42" rx="10" fill="#c3c6de"/>
+<rect x="33" y="92" width="14" height="22" rx="6" fill="#f4f5fb"/><rect x="53" y="92" width="14" height="22" rx="6" fill="#f4f5fb"/>
+<rect x="30" y="110" width="19" height="11" rx="5" fill="#ff6b5b"/><rect x="51" y="110" width="19" height="11" rx="5" fill="#ff6b5b"/>
+<rect x="15" y="62" width="14" height="30" rx="7" fill="#f4f5fb" transform="rotate(14 22 64)"/>
+<g class="wave"><rect x="70" y="38" width="14" height="32" rx="7" fill="#f4f5fb"/><circle cx="77" cy="38" r="7.5" fill="#fff" stroke="#d5d7ea" stroke-width="1.5"/></g>
+<rect x="28" y="57" width="44" height="42" rx="16" fill="#fff"/>
+<rect x="39" y="67" width="22" height="13" rx="4" fill="#2b3a8f"/><circle cx="44" cy="73.5" r="2.5" fill="#ff6b5b"/><circle cx="50.5" cy="73.5" r="2.5" fill="#ffd34d"/><circle cx="56.5" cy="73.5" r="2.5" fill="#57e39b"/>
+<circle cx="50" cy="36" r="27" fill="#fff" stroke="#d5d7ea" stroke-width="2"/>
+<ellipse cx="50" cy="37" rx="19" ry="17" fill="#1b2457"/>${face}
+<ellipse cx="50" cy="37" rx="19" ry="17" fill="none" stroke="#2b3a8f" stroke-width="3"/>
+<path d="M37 28q5-7 13-8" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>
+<line x1="50" y1="9" x2="50" y2="2.5" stroke="#c3c6de" stroke-width="3"/><circle cx="50" cy="3.5" r="3.5" fill="#ff6b5b"/></svg>`}
+
+/* kid-style step drawings for the drawing guide */
+const FEAT={
+mercury:'<g fill="#8c8780" stroke="#6d6964" stroke-width="3"><circle cx="78" cy="76" r="14"/><circle cx="124" cy="68" r="9"/><circle cx="118" cy="124" r="16"/><circle cx="70" cy="128" r="8"/><circle cx="150" cy="104" r="7"/><circle cx="98" cy="102" r="6"/></g>',
+moon:'<g fill="#a9a6a0"><ellipse cx="82" cy="84" rx="26" ry="18"/><ellipse cx="124" cy="122" rx="18" ry="13"/></g><g fill="#b8b5ae" stroke="#86837d" stroke-width="3"><circle cx="128" cy="70" r="11"/><circle cx="74" cy="132" r="9"/><circle cx="104" cy="104" r="6"/></g>',
+venus:'<g fill="none" stroke="#fbe7b5" stroke-width="9" stroke-linecap="round"><path d="M24 70Q62 52 100 70T176 70"/><path d="M24 104Q62 86 100 104T176 104"/><path d="M24 138Q62 120 100 138T176 138"/></g>',
+earth:'<g fill="#4caf50" stroke="#2e7d32" stroke-width="3"><path d="M50 64c14-12 34-8 40 4s-6 22-18 26-20 14-28 4-8-24 6-34z"/><path d="M112 98c12-8 34-4 40 10s-4 30-20 34-26-6-28-18 0-20 8-26z"/></g><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M58 128q20-10 40 0"/><path d="M118 62q16-8 32 0"/></g><ellipse cx="100" cy="30" rx="40" ry="10" fill="#fff"/><ellipse cx="100" cy="170" rx="40" ry="10" fill="#fff"/>',
+mars:'<g fill="#8e3414"><ellipse cx="80" cy="98" rx="26" ry="14"/><ellipse cx="132" cy="122" rx="18" ry="10"/><ellipse cx="122" cy="76" rx="12" ry="7"/></g><ellipse cx="100" cy="30" rx="36" ry="13" fill="#fff"/>',
+jupiter:'<g fill="#c58b5a"><rect x="20" y="50" width="160" height="12"/><rect x="20" y="82" width="160" height="16"/><rect x="20" y="118" width="160" height="12"/><rect x="20" y="146" width="160" height="10"/></g><g fill="#f6e8cf"><rect x="20" y="68" width="160" height="8"/><rect x="20" y="104" width="160" height="8"/></g><ellipse cx="128" cy="124" rx="19" ry="12" fill="#c0463a" stroke="#8e2d22" stroke-width="3"/>',
+saturn:'<g fill="#d9b779"><rect x="40" y="74" width="120" height="8"/><rect x="40" y="96" width="120" height="10"/><rect x="40" y="120" width="120" height="7"/></g>',
+uranus:'<rect x="68" y="20" width="10" height="160" fill="#c2f1f2"/><rect x="122" y="20" width="8" height="160" fill="#7fcfd6"/>',
+neptune:'<g fill="none" stroke="#e8f0ff" stroke-width="6" stroke-linecap="round"><path d="M48 70h42"/><path d="M110 142h44"/><path d="M118 60h24"/></g><ellipse cx="88" cy="112" rx="21" ry="12" fill="#1a2c86"/>',
+pluto:'<g fill="#7a573e"><ellipse cx="66" cy="112" rx="20" ry="11"/></g><path d="M120 150C92 130 86 106 102 100c8-3 15 2 18 9 3-7 10-12 18-9 16 6 10 30-18 50z" fill="#fbf3e8" stroke="#b39371" stroke-width="3"/>',
+sun:'<g fill="#ffe27a"><circle cx="80" cy="84" r="12"/><circle cx="122" cy="118" r="10"/><circle cx="118" cy="76" r="6"/></g>'};
+let kN=0;
+function kid(id,step){const b=B[id],u='k'+(++kN),ring=id==='saturn',R=ring?52:id==='sun'?58:72,ln='#2b2b2b';
+ let s=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${u}"><circle cx="100" cy="100" r="${R}"/></clipPath></defs>`;
+ if(step===1)return s+`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${ln}" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>${ring?'<g transform="rotate(-16 100 100)"><ellipse cx="100" cy="100" rx="88" ry="24" fill="none" stroke="#bbb" stroke-width="3" stroke-dasharray="6 8"/></g>':''}</svg>`;
+ if(step>=3&&ring)s+='<g transform="rotate(-16 100 100)"><path d="M12 100A88 24 0 0 1 188 100" fill="none" stroke="#c9a96a" stroke-width="12"/></g>';
+ if(step>=3&&id==='sun')s+=rays(100,100,R+6,R+36,'#ff9f1c');
+ s+=`<circle cx="100" cy="100" r="${R}" fill="${b.c}"/>`;
+ if(step>=3)s+=`<g clip-path="url(#${u})">${FEAT[id]||''}</g>`;
+ s+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${ln}" stroke-width="4"/>`;
+ if(step>=3&&ring)s+='<g transform="rotate(-16 100 100)"><path d="M12 100A88 24 0 0 0 188 100" fill="none" stroke="#c9a96a" stroke-width="12"/></g>';
+ if(step>=3&&id==='uranus')s+='<ellipse cx="100" cy="100" rx="15" ry="92" fill="none" stroke="#8fc7cc" stroke-width="5"/>';
+ return s+'</svg>'}
+
+/* ---------- procedural 3D planets ---------- */
+const TEXC={};const sm=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
+function h3(x,y,z){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1274126177))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
+function vn(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf),l=(a,b,t)=>a+(b-a)*t;
+ return l(l(l(h3(xi,yi,zi),h3(xi+1,yi,zi),u),l(h3(xi,yi+1,zi),h3(xi+1,yi+1,zi),u),v),l(l(h3(xi,yi,zi+1),h3(xi+1,yi,zi+1),u),l(h3(xi,yi+1,zi+1),h3(xi+1,yi+1,zi+1),u),v),w)}
+function fbm(p,s,o,seed){let a=0.5,t=0,f=s,n=0;for(let i=0;i<o;i++){t+=a*vn(p[0]*f+seed*17.3+50,p[1]*f+seed*7.1+50,p[2]*f+seed*3.7+50);n+=a;f*=2;a*=0.5}return t/n}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,t)=>{t=t<0?0:t>1?1:t;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const ad=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function craterList(n,seed,maxr){const r=rng(seed),out=[];for(let i=0;i<n;i++){const z=r()*2-1,a=r()*Math.PI*2,q=Math.sqrt(1-z*z);out.push([q*Math.cos(a),z,q*Math.sin(a),0.03+r()*r()*maxr])}return out}
+function crater(c,p,list){for(const k of list){const d=p[0]*k[0]+p[1]*k[1]+p[2]*k[2];if(d<0.9)continue;const ang=Math.acos(Math.min(1,d));if(ang<k[3]){const t=ang/k[3];c=t>0.8?mul(c,1.16):mul(c,0.76+0.14*t)}}return c}
+const CM=craterList(80,7,0.17),CL=craterList(60,11,0.16);
+const C=Object.fromEntries(Object.entries({sunA:'#ff7d12',sunB:'#ffe066',mA:'#857f79',mB:'#cfc8be',vA:'#cf9446',vB:'#f8e4ad',land:'#3d8b3d',desert:'#b39a5c',oA:'#0f3f8c',oB:'#2f7fd6',ice:'#f4f8ff',moA:'#86847f',moB:'#b8b5ad',moC:'#d9d6ce',maA:'#a53c14',maB:'#e5824a',maC:'#f3ece6',jA:'#f3e4c8',jB:'#b47a50',jC:'#d9b38a',jR:'#c2573d',sA:'#f2deb0',sB:'#c79f63',uA:'#8fd9de',uB:'#c6f0f0',nA:'#2448c4',nB:'#4f86f0',pA:'#b89670',pB:'#e6d2b4',pD:'#5e3f2c',pH:'#fbf4ea'}).map(([k,v])=>[k,hex(v)]));
+const TEX={
+ sun:p=>{const n=fbm(p,5,4,1),g=fbm(p,22,2,5);return mix(C.sunA,C.sunB,n*1.3-0.15+g*0.25)},
+ mercury:p=>crater(mix(C.mA,C.mB,fbm(p,3,4,2)*1.4-0.2),p,CM),
+ venus:(p,lat)=>{const n=fbm(p,2.5,4,3);return mix(C.vA,C.vB,0.5+0.5*Math.sin(lat*5+n*6))},
+ earth:(p,lat)=>{const n=fbm(p,1.7,5,4);let c=mix(mix(C.oA,C.oB,(n-0.2)*2.6),mix(C.land,C.desert,(fbm(p,5,3,8)-0.35)*1.8),sm(0.52,0.54,n));if(Math.abs(lat)>1.2+fbm(p,6,2,3)*0.15)c=C.ice;const cl=fbm(p,3,4,9);if(cl>0.57)c=mix(c,[255,255,255],(cl-0.57)*4.5);return c},
+ moon:p=>{const m=fbm(p,1.6,4,12);const c=mix(mix(C.moB,C.moC,fbm(p,5,3,13)),C.moA,sm(0.54,0.58,m));return crater(c,p,CL)},
+ mars:(p,lat)=>{let c=mix(C.maA,C.maB,fbm(p,3,4,14)*1.4-0.15);c=mul(c,1-0.34*sm(0.54,0.6,fbm(p,1.5,4,15)));c=mix(c,C.maC,sm(1.22,1.28,Math.abs(lat)));return c},
+ jupiter:(p,lat,lon)=>{const t=lat*8+fbm(p,4,4,16)*1.8;let c=mix(C.jA,C.jB,0.5+0.5*Math.sin(t));c=mix(c,C.jC,fbm(p,9,2,17)*0.4);const dx=ad(lon,1.2)*Math.cos(lat)/0.3,dy=(lat+0.38)/0.12,d=dx*dx+dy*dy;if(d<1)c=mix(c,C.jR,Math.sqrt(1-d)*1.4);return c},
+ saturn:(p,lat)=>mix(C.sA,C.sB,0.5+0.5*Math.sin(lat*10+fbm(p,3,3,18)*0.9)),
+ uranus:(p,lat)=>mix(C.uA,C.uB,0.5+0.3*Math.sin(lat*5)+fbm(p,3,3,19)*0.15-0.07),
+ neptune:(p,lat,lon)=>{let c=mix(C.nA,C.nB,0.5+0.5*Math.sin(lat*6+fbm(p,3,4,20)*2.4));if(Math.abs(lat-0.45)<0.05&&fbm(p,6,3,21)>0.5)c=mix(c,[255,255,255],0.75);const dx=ad(lon,2.5)*Math.cos(lat)/0.22,dy=(lat+0.35)/0.09,d=dx*dx+dy*dy;if(d<1)c=mul(c,0.45+0.4*d);return c},
+ pluto:(p,lat,lon)=>{let c=mix(C.pA,C.pB,fbm(p,3,4,22)*1.4-0.2);if(lat<0.05&&lat>-0.55)c=mix(c,C.pD,0.7*sm(0.48,0.54,fbm(p,2,3,23)));const x=ad(lon,0.6)/0.4,y=(lat-0.05)/0.4,q=x*x+y*y-1;if(q*q*q-x*x*y*y*y<=0)c=mix(c,C.pH,0.85);return c}
+};
+function tex(id,hi){const key=id+(hi?'h':'');if(TEXC[key])return TEXC[key];const TW=hi?512:256,TH=TW/2,d=new Uint8ClampedArray(TW*TH*3),f=TEX[id];for(let j=0;j<TH;j++){const lat=(0.5-(j+0.5)/TH)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);for(let i=0;i<TW;i++){const lon=(i+0.5)/TW*2*Math.PI,c=f([cl*Math.cos(lon),sl,cl*Math.sin(lon)],lat,lon),k=(j*TW+i)*3;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2]}}return TEXC[key]={d,TW,TH}}
+const FXY={saturn:[2.3,1.18],uranus:[1.2,1.5],sun:[1.25,1.25]};
+const fxy=id=>FXY[id]||[1.06,1.06];
+const ATM={earth:'120,180,255',venus:'255,230,170',neptune:'120,160,255',uranus:'190,245,245'};
+function makeGlobe(cv,id){
+ const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,[fx,fy]=fxy(id);
+ const r=Math.max(4,Math.floor(Math.min(W/(2*fx),H/(2*fy)))),D=2*r,cx=W/2,cy=H/2,T=tex(id,D>260),t=T.d,TW=T.TW,TH=T.TH;
+ const gc=document.createElement('canvas');gc.width=gc.height=D;const g=gc.getContext('2d'),im=g.createImageData(D,D),d=im.data;
+ const sun=id==='sun',side=id==='uranus',Lx=-0.55,Ly=-0.42,Lz=0.72,ln=Math.hypot(Lx,Ly,Lz);
+ const O=[],R=[],LB=[],SH=[];
+ for(let y=0;y<D;y++)for(let x=0;x<D;x++){const nx=(x+0.5-r)/r,ny=(y+0.5-r)/r,q=nx*nx+ny*ny;if(q>1)continue;const nz=Math.sqrt(1-q);let lat,lon;
+  if(side){lat=Math.asin(nx);lon=Math.atan2(-ny,nz)}else{lat=Math.asin(-ny);lon=Math.atan2(nx,nz)}
+  const o=(y*D+x)*4;O.push(o);R.push(Math.min(TH-1,Math.max(0,Math.floor((0.5-lat/Math.PI)*TH))));LB.push(lon);
+  SH.push(sun?0.6+0.5*nz:0.07+1.0*Math.max(0,(nx*Lx+ny*Ly+nz*Lz)/ln));d[o+3]=Math.min(255,(1-Math.sqrt(q))*r*380)}
+ const n=O.length,Oa=Int32Array.from(O),Ra=Int16Array.from(R),LBa=Float32Array.from(LB),SHa=Float32Array.from(SH),k2=TW/(2*Math.PI);
+ function ring(front){if(id!=='saturn'&&id!=='uranus')return;ctx.save();ctx.translate(cx,cy);ctx.rotate(id==='saturn'?-0.36:1.4);ctx.beginPath();ctx.rect(-W*2,front?0:-W*2,W*4,W*2);ctx.clip();
+  const bands=id==='saturn'?[[1.22,1.52,'rgba(196,170,120,.85)'],[1.55,1.92,'rgba(232,212,168,.95)'],[1.98,2.18,'rgba(185,160,115,.75)']]:[[1.32,1.4,'rgba(200,240,245,.6)']];
+  ctx.scale(1,id==='saturn'?0.3:0.22);for(const[a,b,c]of bands){ctx.beginPath();ctx.arc(0,0,r*b,0,Math.PI*2);ctx.arc(0,0,r*a,0,Math.PI*2,true);ctx.fillStyle=c;ctx.fill()}ctx.restore()}
+ const api={id,rot:0.6,draw(){const rot=api.rot;for(let i=0;i<n;i++){let u=Math.floor((LBa[i]+rot)*k2)%TW;if(u<0)u+=TW;const ti=(Ra[i]*TW+u)*3,o=Oa[i],s=SHa[i];d[o]=t[ti]*s;d[o+1]=t[ti+1]*s;d[o+2]=t[ti+2]*s}
+  g.putImageData(im,0,0);ctx.clearRect(0,0,W,H);
+  if(sun){const gr=ctx.createRadialGradient(cx,cy,r*0.85,cx,cy,r*1.25);gr.addColorStop(0,'rgba(255,190,60,.75)');gr.addColorStop(1,'rgba(255,140,30,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
+  ring(false);ctx.drawImage(gc,cx-r,cy-r);
+  if(ATM[id]){const gr=ctx.createRadialGradient(cx,cy,r*0.8,cx,cy,r*1.05);gr.addColorStop(0,`rgba(${ATM[id]},0)`);gr.addColorStop(0.9,`rgba(${ATM[id]},.38)`);gr.addColorStop(1,`rgba(${ATM[id]},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r*1.05,0,Math.PI*2);ctx.fill()}
+  ring(true)}};
+ return api}
+const IMC={};
+function img(id,px){px=Math.round(px);const key=id+'@'+px;if(IMC[key])return IMC[key];const[fx,fy]=fxy(id),cv=document.createElement('canvas'),k=Math.min(DPR,900/(px*fx));cv.width=Math.max(8,Math.round(px*fx*k));cv.height=Math.max(8,Math.round(px*fy*k));const gl=makeGlobe(cv,id);gl.rot=id==='jupiter'?-0.2:id==='pluto'?-0.6:0.6;gl.draw();return IMC[key]=cv.toDataURL('image/png')}
+
+/* ---------- background, confetti, toast ---------- */
+function sky(){const c=$('#sky'),w=innerWidth,h=innerHeight;c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const g=x.createRadialGradient(w*0.75,h*0.2,0,w*0.75,h*0.2,Math.max(w,h)*0.9);g.addColorStop(0,'#1d2a66');g.addColorStop(1,'#0e0c2a');x.fillStyle=g;x.fillRect(0,0,w,h);const r=rng(3);for(let i=0;i<(w*h)/2200;i++){const s=r();x.fillStyle=s>0.97?'#ffd9a0':s>0.93?'#bfe3ff':'#fff';x.globalAlpha=0.3+r()*0.7;x.beginPath();x.arc(r()*w,r()*h,s>0.96?1.8:r()*1.1+0.3,0,7);x.fill()}x.globalAlpha=1}
+const fx=$('#fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function confetti(){if(RM)return;fx.width=innerWidth*DPR;fx.height=innerHeight*DPR;const cols=['#ffd34d','#ff6b5b','#8fd3ff','#57e39b','#ffffff','#ffa8d9'];for(let i=0;i<140;i++)parts.push({x:fx.width/2,y:fx.height*0.45,vx:(Math.random()-0.5)*20*DPR,vy:(-Math.random()*17-6)*DPR,s:(7+Math.random()*8)*DPR,c:pick(cols),a:Math.random()*6,va:(Math.random()-0.5)*0.4,life:1});if(!fxOn){fxOn=true;requestAnimationFrame(fxStep)}}
+function fxStep(){fc.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life>0&&p.y<fx.height+50);for(const p of parts){p.vy+=0.5*DPR;p.x+=p.vx;p.y+=p.vy;p.vx*=0.99;p.a+=p.va;p.life-=0.008;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.globalAlpha=Math.max(0,Math.min(1,p.life*2));fc.fillStyle=p.c;fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fc.restore()}if(parts.length)requestAnimationFrame(fxStep);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}}
+let toastT=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2800)}
+
+/* ---------- stars & ranks ---------- */
+const rank=()=>RANKS.filter(r=>S.stars>=r.min).pop();
+function hud(){$('#starN').textContent=S.stars;const r=rank();$('#rankT').textContent=L(r.zh,r.en)}
+function addStars(n){const before=rank();S.stars+=n;save();hud();const p=$('#starPill');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const after=rank();
+ if(after!==before)setTimeout(()=>{SFX.win();confetti();modal({art:astro('','grin'),title:L('升级啦！','Level up!'),zh:`{n}现在是：${after.zh}！`,en:`{n} is now a ${after.en}!`})},1200)}
+
+/* ---------- modal ---------- */
+const MQ=[];let MO=null;
+function modal(o){if(MO){MQ.push(o);return}MO=o;o.pg=0;o.pages=o.pages||[[o.zh||'',o.en||'']];mRender();$('#modal').hidden=false;if(o.speak!==false)mSay();if(o.pages.length===1&&o.onLast)o.onLast();const b=$('#mBtns button');if(b)b.focus({preventScroll:true})}
+function mRender(){const o=MO,pg=o.pg,n=o.pages.length;$('#mArt').innerHTML=o.art||'';$('#mArt').hidden=!o.art;$('#mTitle').innerHTML=o.title||'';$('#mText').innerHTML=tx(o.pages[pg][0],o.pages[pg][1]);
+ $('#mNav').innerHTML=n>1?`<button class="round" data-m="prev" ${pg?'':'disabled'} aria-label="previous">${ic('left')}</button><div class="dots">${o.pages.map((_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('')}</div><button class="round" data-m="say" aria-label="say again">${ic('speaker')}</button><button class="round main" data-m="next" ${pg<n-1?'':'disabled'} aria-label="next">${ic('right')}</button>`:`<button class="round" data-m="say" aria-label="say again">${ic('speaker')}</button>`;
+ $('#mBtns').innerHTML=(o.btns||[{zh:'好的',en:'OK'}]).map((b,i)=>`<button class="btn ${i===0?'main':''}" data-m="${i}">${L(b.zh,b.en)}</button>`).join('')}
+function mSay(){const[z,e]=MO.pages[MO.pg];say(z,e)}
+function mClose(i){const o=MO;$('#modal').hidden=true;MO=null;const b=(o.btns||[])[i];if(b&&b.fn)b.fn();if(o.onClose)o.onClose();if(MQ.length)setTimeout(()=>modal(MQ.shift()),300)}
+
+/* ---------- navigation ---------- */
+const SCR=['map','planet','draw','play','wiki','book'];let scr='';
+function show(n){scr=n;for(const s of SCR)$('#s-'+s).classList.toggle('on',s===n);const tab=n==='planet'?'map':n;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab?'page':'false'));
+ if(n!=='planet')stopGlobe();if(n==='map')requestAnimationFrame(buildMap);if(n==='draw')enterDraw();if(n==='play')playMenu();if(n==='wiki')renderWiki();if(n==='book')renderBook()}
+
+/* ---------- solar system map ---------- */
+const MAPB=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'];
+const SZ={mercury:44,venus:70,earth:74,mars:56,jupiter:168,saturn:136,uranus:98,neptune:94,pluto:32,moon:26};
+let POS={},MS=1,busy=false;
+const dims=id=>S.fmap&&FA[id]?(id==='saturn'?[1.4,1.4]:[1.06,1.06]):fxy(id);
+function btnHTML(id,cx,cy,px,opt={}){const fa=S.fmap&&FA[id],[fx,fy]=dims(id),w=px*fx,h=px*fy,b=B[id];
+ const lab=opt.lx!=null?`style="left:${opt.lx}px;top:${opt.ly}px"`:'';
+ return`<button class="pb${fa?' fa':''}${id==='sun'?' sun':''}" data-id="${id}" style="left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px" aria-label="${b.zh} ${b.en}"><img src="${fa?fart(id):img(id,px)}" alt=""><span class="lab${opt.top?' top':''}" ${lab}>${b.zh}<small>${b.en}</small></span>${S.badges[id]?`<span class="gotm">${ic('starf')}</span>`:''}</button>`}
+function buildMap(){const sp=$('#space'),H=sp.clientHeight;if(!H)return;const s=MS=Math.max(0.5,Math.min(1.3,(H-110)/300)),y0=H*0.47,sunD=Math.min(H*0.92,560),scx=-sunD*0.2;
+ let html='',orb='',x=scx+sunD/2+24+10*s;POS={sun:{x:scx,y:y0,px:sunD}};
+ const[sfx,sfy]=dims('sun'),sw=sunD*sfx,sh=sunD*sfy,vis=(scx+sunD/2)/2;
+ html+=btnHTML('sun',scx,y0,sunD,{lx:vis-(scx-sw/2),ly:sh/2+sunD*0.22});
+ MAPB.forEach((id,i)=>{const px=SZ[id]*s,[fx]=dims(id),w=px*fx;x+=30+34*s+(id==='mars'?30*s:0);const cx=x+w/2,cy=y0+(i%2?1:-1)*H*0.07;POS[id]={x:cx,y:cy,px};html+=btnHTML(id,cx,cy,px);orb+=`<circle cx="${scx}" cy="${y0}" r="${(cx-scx).toFixed(1)}"/>`;x+=w});
+ const e=POS.earth,mpx=SZ.moon*s;POS.moon={x:e.x+e.px*0.7,y:e.y-e.px*0.62,px:mpx};html+=btnHTML('moon',POS.moon.x,POS.moon.y,mpx,{top:true});
+ const tw=x+70,aw=70*s,ah=aw*1.24;
+ const tr=$('#track');tr.style.width=tw+'px';
+ tr.innerHTML=`<svg class="orbits" width="${tw}" height="${H}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="3 9">${orb}</svg>`+html+`<div id="astro" class="astro" style="width:${aw}px;height:${ah}px">${astro()}</div>`;
+ placeAstro(S.last||'earth');fmapLabel()}
+function fmapLabel(){$('#fmapBtn').innerHTML=ic(S.fmap?'map':'brush')+(S.fmap?L('换成 3D 星球','Show 3D planets'):esc(L(`换成${S.name}画的星球`,`Show ${S.name}'s drawings`)))}
+function astroXY(id){const p=POS[id]||POS.earth,aw=70*MS,ah=aw*1.24;if(id==='sun')return[p.x+p.px/2+8,p.y-ah/2];const[,fy]=dims(id);return[p.x-aw/2,Math.max(4,p.y-p.px*fy/2-ah*0.95)]}
+function placeAstro(id){const a=$('#astro');if(!a)return;const[x,y]=astroXY(id);a.style.transform=`translate(${x}px,${y}px)`}
+function fly(id){if(busy||!POS[id])return;busy=true;ac();const sp=$('#space'),p=POS[id];sp.scrollTo({left:Math.max(0,p.x-sp.clientWidth/2),behavior:RM?'auto':'smooth'});
+ countdown(()=>{const a=$('#astro');if(a){a.classList.add('fly','moving');void a.offsetWidth;placeAstro(id)}SFX.go();setTimeout(()=>{if(a)a.classList.remove('fly','moving');busy=false;openBody(id)},RM?250:1600)})}
+function countdown(cb){const c=$('#count');say(S.lang==='en'?'':'三，二，一，出发！',S.lang==='en'?'Three, two, one, blast off!':'');let n=3;
+ const step=()=>{if(n===0){c.innerHTML=`<span>${L('出发！','Go!')}</span>`;setTimeout(()=>{c.innerHTML='';cb()},RM?100:420);return}c.innerHTML=`<span>${n}</span>`;SFX.beep();n--;setTimeout(step,RM?120:480)};step()}
+
+/* ---------- planet page ---------- */
+let cur='earth',fi=0,G=null,raf=0,lt=0,vel=0,drag=null;
+const SP=[[13,16],[88,24],[84,86]];
+const DOT={sun:30,mercury:8,venus:12,earth:12,moon:6,mars:10,jupiter:24,saturn:21,uranus:15,neptune:15,pluto:6};
+function openBody(id){cur=id;fi=0;S.last=id;save();show('planet');renderBody();const b=B[id],f=b.facts[0];say(`欢迎来到${b.zh}！${f[0]}`,`Welcome to ${b.en2}! ${f[1]}`);requestAnimationFrame(startGlobe)}
+function renderFact(){const b=B[cur],f=b.facts[fi];$('#fact').innerHTML=tx(f[0],f[1]);$('#dots').innerHTML=b.facts.map((_,i)=>`<i class="${i<=fi?'on':''}"></i>`).join('');$('#prevF').disabled=fi===0;$('#nextF').disabled=fi===b.facts.length-1}
+function renderBody(){const b=B[cur],f=S.finds[cur]||[],nf=f.filter(Boolean).length;
+ $('#pName').innerHTML=S.lang==='en'?`${b.en}<small>${b.zh}</small>`:`${b.zh}<small>${b.en}</small>`;renderFact();
+ $('#spots').innerHTML=b.finds.map((x,i)=>`<button class="spot ${f[i]?'done':''}" data-i="${i}" style="left:${SP[i][0]}%;top:${SP[i][1]}%" aria-label="discovery ${i+1}">${f[i]?ic('starf'):'?'}</button>`).join('');
+ $('#lander').innerHTML=astro();
+ $('#found').innerHTML=[0,1,2].map(i=>ic('starf',f[i]?'on':'')).join('')+`<span>${L(`找到 ${nf}/3 个发现`,`Found ${nf} of 3`)}${S.badges[cur]?' · '+L('已得徽章','Badge won'):''}</span>`;
+ const me=cur==='moon'?'earth':cur,fam=['sun',...MAPB];
+ let famT=b.ord>=1&&b.ord<=8&&cur!=='moon'?[`离太阳第${b.ord}近的行星`,`Planet number ${b.ord} from the Sun`]:cur==='sun'?['太阳系的中心','The center of the Solar System']:cur==='moon'?['一直绕着地球转','Always going around Earth']:['在海王星外面很远很远','Far, far beyond Neptune'];
+ const base=cur==='earth'?'moon':'earth',r=b.km/B[base].km,fm=r>=2?Math.round(r):r.toFixed(1),bz=B[base];
+ const cmpT=r>1.15?[`${b.zh}的直径是${bz.zh}的${fm}倍`,`${cap(b.en2)} is ${fm} times wider than ${bz.en2}`]:r<0.87?[`${b.zh}比${bz.zh}小`,`${cap(b.en2)} is smaller than ${bz.en2}`]:[`${b.zh}和${bz.zh}差不多大`,`${cap(b.en2)} is about as big as ${bz.en2}`];
+ const big=64,a=r>=1?big:Math.max(2,big*r),c2=r>=1?Math.max(2,big/r):big;
+ $('#chips').innerHTML=`<button class="chip" data-say="${esc(famT[0])}|${esc(famT[1])}"><div class="fam">${fam.map(id=>`<i class="${id===me?'me':''}" style="width:${DOT[id]}px;height:${DOT[id]}px;background:${B[id].c}"></i>`).join('')}</div><p>${tx(famT[0],famT[1])}</p></button>`+
+ `<button class="chip" data-say="${esc(cmpT[0])}|${esc(cmpT[1])}"><div class="cmp"><span><i style="width:${a}px;height:${a}px;background:${b.c}"></i>${b.zh}</span><span><i style="width:${c2}px;height:${c2}px;background:${bz.c}"></i>${bz.zh}</span></div><p>${tx(cmpT[0],cmpT[1])}</p></button>`;
+ const fn=FA[cur]||0;$('#fArt').innerHTML=fn?`<p>${tx(`{n}画的${b.zh}`,`{n}'s ${b.en}`)}</p><div class="frow">${Array.from({length:fn},(_,i)=>`<button data-fa="${i}" aria-label="drawing ${i+1}"><img src="${fart(cur,i)}" alt=""></button>`).join('')}</div>`:`<p>${tx(`{n}还没画过${b.zh}，去画一个吧！`,`{n} hasn't drawn ${b.en2} yet. Let's draw it!`)}</p><button class="round main" data-fa="draw" aria-label="draw">${ic('brush')}</button>`;
+ const nx=ORDER[(ORDER.indexOf(cur)+1)%ORDER.length];$('#nextStop').innerHTML=`${ic('rocket')}${L('下一站：'+B[nx].zh,'Next: '+B[nx].en)}`;$('#nextStop').dataset.id=nx}
+function startGlobe(){if(scr!=='planet')return;const cv=$('#globe'),st=$('#stage'),w=st.clientWidth;if(!w)return;const sz=Math.min(720,Math.round(w*DPR));cv.width=cv.height=sz;const rot=G&&G.id===cur?G.rot:0.6;G=makeGlobe(cv,cur);G.rot=rot;cancelAnimationFrame(raf);lt=0;raf=requestAnimationFrame(loop)}
+function loop(t){raf=requestAnimationFrame(loop);const dt=lt?Math.min(0.05,(t-lt)/1000):0;lt=t;if(!drag){G.rot-=(RM?0.05:0.32)*dt-vel;vel*=0.94}G.draw()}
+function stopGlobe(){cancelAnimationFrame(raf);raf=0}
+function badge(id){const b=B[id];S.badges[id]=1;save();addStars(2);SFX.win();confetti();
+ modal({art:`<img src="${FA[id]?fart(id):img(id,180)}" alt="">`,title:L(`获得${b.zh}徽章！`,`${b.en} badge!`),zh:`太棒了，{n}！你完成了${b.zh}探险，得到一枚徽章！`,en:`Great job, {n}! You explored ${b.en2} and won a badge!`});renderBody()}
+
+/* ---------- drawing ---------- */
+const COLORS=['#1d1d1f','#ffffff','#9e9e9e','#8d6e63','#e53935','#ff7a1a','#ffc928','#f3dca0','#7cc142','#2e7d32','#29b6f6','#1e4fd8','#8e5cd9','#ff6fa8'];
+const SIZES=[0.012,0.028,0.06];
+const DRW={id:'earth',step:1,c:'#1e4fd8',s:0.028,tool:'pen',trace:true,st:[],cur:null};
+function stepText(id,n){const b=B[id];return n===1?(id==='saturn'?['先画一个圆，旁边留出光环的位置','First draw a circle, with room for the ring']:['先画一个大大的圆','First, draw a big circle']):n===2?[`再涂上${b.col[0]}`,`Then color it ${b.col[1]}`]:b.draw}
+function enterDraw(){renderRef();renderTools();requestAnimationFrame(sizePaper)}
+function renderRef(){const b=B[DRW.id];$('#refPick').innerHTML=ORDER.map(id=>`<button data-id="${id}" aria-pressed="${id===DRW.id}" aria-label="${B[id].zh} ${B[id].en}"><img src="${img(id,44)}" alt=""></button>`).join('');
+ $('#refArt').innerHTML=kid(DRW.id,DRW.step)+`<span class="real"><img src="${img(DRW.id,70)}" alt="">${L('真实','Real')}</span>`;
+ $('#steps').innerHTML=[1,2,3].map(n=>`<button data-n="${n}" aria-pressed="${n===DRW.step}">${n}</button>`).join('');
+ const t=stepText(DRW.id,DRW.step);$('#stepTxt').innerHTML=`<b>${S.lang==='en'?b.en:b.zh}</b> · `+tx(t[0],t[1]);
+ $('#trace').innerHTML=DRW.trace?kid(DRW.id,3):''}
+function renderTools(){$('#colors').innerHTML=COLORS.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="color ${c}" aria-pressed="${DRW.c===c&&DRW.tool!=='eraser'}"></button>`).join('');
+ $('#tools').innerHTML=SIZES.map((s,i)=>`<button class="tb" data-s="${s}" aria-pressed="${DRW.s===s}" aria-label="brush size ${i+1}"><i class="dot" style="width:${8+i*8}px;height:${8+i*8}px"></i></button>`).join('')+
+ `<button class="tb" data-t="pen" aria-pressed="${DRW.tool==='pen'}" aria-label="pen">${ic('brush')}</button><button class="tb" data-t="fill" aria-pressed="${DRW.tool==='fill'}" aria-label="fill">${ic('bucket')}</button><button class="tb" data-t="eraser" aria-pressed="${DRW.tool==='eraser'}" aria-label="eraser">${ic('eraser')}</button><button class="tb" data-a="undo" aria-label="undo">${ic('undo')}</button><button class="tb" data-a="trace" aria-pressed="${DRW.trace}" aria-label="tracing guide">${ic('eye')}</button><button class="tb" data-a="clear" aria-label="clear">${ic('trash')}</button><button class="tb main" data-a="save">${ic('check')}${L('完成','Done')}</button>`}
+const P=$('#paint');
+function sizePaper(){const w=P.clientWidth,h=P.clientHeight;if(!w||!h)return;const W=Math.round(w*DPR),H=Math.round(h*DPR);if(P.width!==W||P.height!==H){P.width=W;P.height=H;redraw()}}
+function redraw(){const x=P.getContext('2d');x.clearRect(0,0,P.width,P.height);for(const st of DRW.st)paintOp(x,st,P.width,P.height)}
+function paintOp(x,st,W,H){if(st.f){flood(x,Math.floor(st.x*W),Math.floor(st.y*H),st.c,W,H);return}const p=st.p,m=Math.min(W,H);x.save();x.globalCompositeOperation=st.e?'destination-out':'source-over';x.strokeStyle=st.c;x.lineWidth=st.s*m*(st.e?1.6:1);x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(p[0]*W,p[1]*H);
+ if(p.length<=2)x.lineTo(p[0]*W+0.5,p[1]*H+0.5);for(let i=2;i<p.length-2;i+=2){x.quadraticCurveTo(p[i]*W,p[i+1]*H,(p[i]+p[i+2])/2*W,(p[i+1]+p[i+3])/2*H)}if(p.length>2)x.lineTo(p[p.length-2]*W,p[p.length-1]*H);x.stroke();x.restore()}
+function flood(x,sx,sy,col,W,H){if(sx<0||sy<0||sx>=W||sy>=H)return;const im=x.getImageData(0,0,W,H),d=new Uint32Array(im.data.buffer),[r,g,b]=hex(col),fill=((255<<24)|(b<<16)|(g<<8)|r)>>>0,t=d[sy*W+sx];if(t===fill)return;
+ const tr=t&255,tg=(t>>>8)&255,tb=(t>>>16)&255,ta=t>>>24;
+ const same=v=>{const a=v>>>24;if(ta<60)return a<140;return a>100&&Math.abs((v&255)-tr)+Math.abs(((v>>>8)&255)-tg)+Math.abs(((v>>>16)&255)-tb)<100};
+ const seen=new Uint8Array(W*H),stack=[sy*W+sx];
+ while(stack.length){const i=stack.pop();if(seen[i])continue;const xx=i%W,yy=(i-xx)/W;let l=xx,rr=xx;while(l>0&&!seen[i-(xx-l)-1]&&same(d[i-(xx-l)-1]))l--;while(rr<W-1&&!seen[i+(rr-xx)+1]&&same(d[i+(rr-xx)+1]))rr++;
+  for(let k=l;k<=rr;k++){const j=yy*W+k;seen[j]=1;d[j]=fill;if(yy>0&&!seen[j-W]&&same(d[j-W]))stack.push(j-W);if(yy<H-1&&!seen[j+W]&&same(d[j+W]))stack.push(j+W)}}
+ x.putImageData(im,0,0)}
+function ptr(e){const r=P.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+P.addEventListener('pointerdown',e=>{e.preventDefault();ac();const[x,y]=ptr(e);if(DRW.tool==='fill'){const op={f:1,x,y,c:DRW.c};DRW.st.push(op);paintOp(P.getContext('2d'),op,P.width,P.height);SFX.tap();return}
+ try{P.setPointerCapture(e.pointerId)}catch(_){}DRW.cur={c:DRW.c,s:DRW.s,e:DRW.tool==='eraser',p:[x,y]};DRW.st.push(DRW.cur);paintOp(P.getContext('2d'),DRW.cur,P.width,P.height)});
+P.addEventListener('pointermove',e=>{if(!DRW.cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of (evs.length?evs:[e])){const[x,y]=ptr(ev);DRW.cur.p.push(x,y)}paintOp(P.getContext('2d'),DRW.cur,P.width,P.height)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>P.addEventListener(t,()=>{DRW.cur=null}));
+function saveArt(){if(!DRW.st.length){say('先画一点东西吧！','Draw something first!');return}const k=Math.min(1,700/Math.max(P.width,P.height)),c=document.createElement('canvas');c.width=Math.round(P.width*k);c.height=Math.round(P.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(P,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',0.82);
+ S.gallery.unshift({img:url,id:DRW.id,t:Date.now()});S.gallery=S.gallery.slice(0,16);save();addStars(2);SFX.win();confetti();const b=B[DRW.id];
+ modal({art:`<img src="${url}" alt="" style="background:#fff;border-radius:18px">`,title:L('画得真棒！','Beautiful drawing!'),zh:`{n}画的${b.zh}放进画廊啦！`,en:`{n}'s ${b.en} is in the gallery now!`,btns:[{zh:'再画一张',en:'Draw again',fn:()=>{DRW.st=[];redraw()}},{zh:'去看画廊',en:'See gallery',fn:()=>show('book')}]})}
+
+/* ---------- games ---------- */
+let Q=null,O=null,GM='';
+function playMenu(){GM='';$('#game').hidden=true;$('#playMenu').hidden=false}
+function showGame(){$('#playMenu').hidden=true;$('#game').hidden=false}
+function optsFor(ans,pool){const o=shuffle(pool.filter(x=>x!==ans)).slice(0,2);o.push(ans);return shuffle(o)}
+function mkQ(){const r=Math.random();
+ if(r<0.45){const t=pick(TRAITS);return{zh:t[1],en:t[2],ans:t[0],opts:optsFor(t[0],PL)}}
+ if(r<0.7){const a=pick(ORDER),b=B[a];return{zh:`哪个是${b.zh}？`,en:`Which one is ${b.en2}?`,ans:a,opts:optsFor(a,ORDER)}}
+ const three=shuffle(PL.slice()).slice(0,3);
+ if(r<0.85)return{zh:'这三个里面，哪个最大？',en:'Which one is the biggest?',ans:three.reduce((m,x)=>B[x].km>B[m].km?x:m),opts:three};
+ return{zh:'这三个里面，哪个离太阳最近？',en:'Which one is closest to the Sun?',ans:three.reduce((m,x)=>B[x].ord<B[m].ord?x:m),opts:three}}
+function startQuiz(){const qs=[],seen=new Set();let guard=0;while(qs.length<6&&guard++<200){const q=mkQ(),k=q.zh+q.ans;if(!seen.has(k)){seen.add(k);qs.push(q)}}Q={qs,i:0,ok:0};GM='quiz';showGame();drawQ(true)}
+function gtop(prog){return`<div class="gtop"><button class="btn" data-g="back">${ic('left')}${L('返回','Back')}</button>${prog||'<span style="flex:1"></span>'}<span class="qa" id="qAstro">${astro()}</span></div>`}
+function mood(m){const e=$('#qAstro');if(e)e.innerHTML=astro('',m)}
+function drawQ(speak){const q=Q.qs[Q.i];Q.first=true;Q.lock=false;
+ $('#game').innerHTML=gtop(`<div class="prog">${Q.qs.map((_,i)=>`<i class="${i<Q.i?'on':''}"></i>`).join('')}</div>`)+`<div class="qhead"><p class="qtext">${tx(q.zh,q.en)}</p><button class="round" data-g="sayq" aria-label="say again">${ic('speaker')}</button></div><div class="opts">${q.opts.map(id=>`<button class="opt" data-o="${id}" aria-label="choice"><img src="${img(id,120)}" alt=""><span class="nm" hidden>${B[id].zh}<br><small>${B[id].en}</small></span></button>`).join('')}</div>`;
+ if(speak)say(q.zh,q.en)}
+function answer(id,btn){if(Q.lock)return;const q=Q.qs[Q.i];
+ if(id===q.ans){Q.lock=true;btn.classList.add('ok');document.querySelectorAll('.opt .nm').forEach(n=>n.hidden=false);SFX.ding();mood('grin');if(Q.first){Q.ok++;addStars(1)}const c=pick(CHEERS);say(`${c[0]}是${B[id].zh}！`,`${c[1]} It's ${B[id].en2}!`);
+  setTimeout(()=>{if(GM!=='quiz')return;Q.i++;if(Q.i<Q.qs.length)drawQ(true);else{SFX.win();confetti();modal({art:astro('','grin'),title:L('问答完成！','Quiz done!'),zh:`你答对了${Q.ok}题，{n}真厉害！`,en:`You got ${Q.ok} right on the first try. Well done, {n}!`,btns:[{zh:'再玩一次',en:'Play again',fn:startQuiz},{zh:'选别的游戏',en:'Other games',fn:playMenu}]})}},S.lang==='both'?4300:2700)}
+ else{Q.first=false;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');SFX.no();mood('pout');say(`这是${B[id].zh}。再试一次！`,`That's ${B[id].en2}. Try again!`)}}
+function startOrder(mode){const seq=mode==='size'?PL.slice().sort((a,b)=>B[a].km-B[b].km):PL.slice();O={mode,seq,k:0,miss:0,pool:shuffle(seq.slice())};GM='order';showGame();drawO();say(OT[mode][0],OT[mode][1])}
+function drawO(){const t=OT[O.mode];
+ $('#game').innerHTML=gtop()+`<div class="qhead"><p class="qtext">${tx(t[0],t[1])}</p><button class="round" data-g="sayo" aria-label="say again">${ic('speaker')}</button></div><div class="slots" style="--n:${O.seq.length}">${O.seq.map((id,i)=>i<O.k?`<div class="slot full"><img src="${img(id,90)}" alt=""><b>${i+1}</b></div>`:`<div class="slot">${i+1}</div>`).join('')}</div><div class="pool">${O.pool.map(id=>`<button data-p="${id}" class="${O.seq.indexOf(id)<O.k?'used':''}"><img src="${img(id,100)}" alt=""><span>${B[id].zh}</span><small>${B[id].en}</small></button>`).join('')}</div>`}
+function tapO(id,btn){const want=O.seq[O.k];
+ if(id===want){O.k++;O.miss=0;SFX.ding();say(B[id].zh,B[id].en);drawO();mood('grin');if(O.k===O.seq.length){addStars(3);const names=O.seq.map(i=>B[i]);setTimeout(()=>{SFX.win();confetti();modal({art:astro('','grin'),title:L('全部排好啦！','All lined up!'),zh:(O.mode==='size'?'从小到大：':'从近到远：')+names.map(b=>b.zh).join('、')+'！{n}太厉害了！',en:(O.mode==='size'?'Smallest to biggest: ':'Closest to farthest: ')+names.map(b=>b.en).join(', ')+'! Amazing, {n}!',btns:[{zh:'再玩一次',en:'Play again',fn:()=>startOrder(O.mode)},{zh:'选别的游戏',en:'Other games',fn:playMenu}]})},700)}}
+ else{O.miss++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');SFX.no();mood('pout');say('不对哦，再想一想！','Not that one. Think again!');if(O.miss>=2){const h=document.querySelector(`.pool [data-p="${want}"]`);if(h)h.classList.add('hint')}}}
+
+/* ---------- encyclopedia & badges ---------- */
+function renderWiki(){$('#wikiGrid').innerHTML=['sun','moon','pluto'].map(id=>`<button class="tile ${S.badges[id]?'done':''}" data-b="${id}"><span class="art"><img src="${img(id,120)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')+TOP.map(t=>`<button class="tile ${S.wiki[t.id]?'done':''}" data-t="${t.id}"><span class="art">${art(t.id)}</span>${t.zh}<small>${t.en}</small></button>`).join('')}
+function openTopic(id){const t=TOP.find(x=>x.id===id);modal({art:art(t.id),title:L(t.zh,t.en),pages:t.f,onLast:()=>{if(!S.wiki[id]){S.wiki[id]=1;save();addStars(1);renderWiki()}}})}
+function renderBook(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,nb=ORDER.filter(id=>S.badges[id]).length;
+ $('#book').innerHTML=`<div class="rank">${astro('','grin')}<div><h2 class="sec">${esc(S.name)}</h2><p class="rk">${tx(r.zh,r.en)}</p><div class="pill" style="display:inline-flex">${ic('starf')}<b style="font-size:26px">${S.stars}</b></div>${nx?`<div class="bar"><i style="width:${pct}%"></i></div><p class="mute" style="margin:0">${tx(`再得 ${nx.min-S.stars} 颗星，就能成为${nx.zh}`,`${nx.min-S.stars} more stars to become a ${nx.en}`)}</p>`:''}</div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption>${L('长大要当宇航员！','Future astronaut!')}</figcaption></figure></div>
+<h2 class="sec">${esc(L(`${S.name} 的太空画`,`${S.name}'s space art`))}</h2><div class="gal fgal">${FART.map((f,i)=>`<button data-fx="${i}" class="${f.id?'cut':''}" aria-label="art ${i+1}"><img src="${f.src}" alt=""></button>`).join('')}</div>
+<h2 class="sec">${L('星球徽章','Planet badges')} <small>${nb}/${ORDER.length}</small></h2><div class="grid">${ORDER.map(id=>`<button class="tile badge ${S.badges[id]?'got':''}" data-b="${id}"><span class="art"><img src="${img(id,110)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')}</div>
+<h2 class="sec">${L('在游戏里画的','Drawn in the game')}</h2>${S.gallery.length?`<div class="gal">${S.gallery.map((g,i)=>`<button data-gi="${i}" aria-label="drawing ${i+1}"><img src="${esc(g.img)}" alt=""></button>`).join('')}</div>`:`<p class="mute">${tx('还没有画哦，去“画画”里画一个星球吧！','No drawings yet. Go to Draw and make a planet!')}</p>`}
+<details class="parent"><summary>${L('家长区','Grown-ups')}</summary>
+<label for="kidName">${L('小宇航员的名字','Astronaut name')}</label><input type="text" id="kidName" value="${esc(S.name)}" maxlength="20">
+<label><input type="checkbox" id="useCartoon" ${S.cartoon?'checked':''}> ${L('头盔里用卡通脸（不用照片）','Use a cartoon face in the helmet')}</label>
+<label for="upPhoto">${L('上传孩子的照片（会出现在宇航员头盔里）','Upload a photo (shows inside the helmet)')}</label><input type="file" id="upPhoto" accept="image/*">
+${S.photo?`<p><button class="btn" id="rmPhoto">${L('去掉照片','Remove photo')}</button></p>`:''}
+<label for="upArt">${L('上传孩子画的星球（放进画廊）','Upload drawings (adds to the gallery)')}</label><input type="file" id="upArt" accept="image/*" multiple>
+<p>${L('照片和画只保存在这台设备的浏览器里，不会上传到任何地方。','Photos and drawings stay in this device’s browser only.')}</p>
+<p><button class="btn" id="resetP">${L('重新开始（清空星星和徽章）','Start over (clear stars and badges)')}</button></p></details>`}
+function readImg(file,max,square,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h;if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=Math.max(0,(h-m)/3);sw=sh=m;w=h=max}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,w,h);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>toast(L('这张图片打不开','Could not open that image'));im.src=fr.result};fr.readAsDataURL(file)}
+function refreshAstro(){$('#brandAstro').innerHTML=astro();$('#introAstro').innerHTML=astro()}
+
+/* ---------- voice commands ---------- */
+let DI=null,SRr=null,listening=false;
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setL(v){listening=v;$('#mic').classList.toggle('on',v)}
+function matchBody(t){t=t.toLowerCase();for(const id of ORDER)if(B[id].al.some(a=>t.includes(a)))return id;return null}
+function heard(t,fin){$('#heard').textContent=t;if(!fin)return;const id=matchBody(t);if(id){if(DI&&listening)DI.stop().catch(()=>{});if(SRr&&listening)try{SRr.stop()}catch(e){}if(scr!=='map')show('map');setTimeout(()=>fly(id),200)}else say('我没听清楚，再说一次星球的名字吧。','I didn’t catch that. Say a planet name again.')}
+function micClick(){ac();if(DI){if(listening)DI.stop().catch(()=>{});else DI.start().catch(e=>{if(e&&e.code==='not_granted')$('#mic').hidden=true;toast(L('麦克风现在用不了','The microphone is not available'))});return}
+ if(!SRC)return;if(listening){try{SRr.stop()}catch(e){}return}
+ try{SRr=new SRC();SRr.lang=S.lang==='en'?'en-US':'zh-CN';SRr.interimResults=true;SRr.onresult=e=>{const r=e.results[e.results.length-1];heard(r[0].transcript,r.isFinal)};SRr.onstart=()=>setL(true);SRr.onend=()=>setL(false);
+  SRr.onerror=e=>{setL(false);if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('#mic').hidden=true;toast(L('这里不能用麦克风','The microphone is blocked here'))}};SRr.start()}catch(e){$('#mic').hidden=true}}
+
+/* ---------- language ---------- */
+function applyLang(){document.querySelectorAll('[data-zh]').forEach(el=>el.textContent=L(el.dataset.zh,el.dataset.en));
+ const t=L(`${S.name}的太空探险`,`${S.name}'s space adventure`);$('#h1').textContent=t;$('#introT').textContent=t;
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));document.documentElement.lang=S.lang==='en'?'en':'zh-CN';hud();
+ $('#snd').innerHTML=ic(S.sound?'speaker':'mute');
+ if(scr==='planet')renderBody();else if(scr==='map')buildMap();else if(scr==='draw'){renderRef();renderTools()}else if(scr==='wiki')renderWiki();else if(scr==='book')renderBook();else if(scr==='play'){if(GM==='quiz')drawQ(false);else if(GM==='order')drawO()}}
+
+/* ---------- events ---------- */
+function bind(){
+ document.querySelectorAll('[data-ic]').forEach(el=>{el.outerHTML=ic(el.dataset.ic)});
+ $('#artQuiz').innerHTML=`<svg viewBox="0 0 170 110"><circle cx="85" cy="55" r="44" fill="#d4572a"/><text x="85" y="76" text-anchor="middle" font-size="60" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">?</text></svg>`;
+ $('#artDist').innerHTML=`<svg viewBox="0 0 170 110"><circle cx="0" cy="55" r="34" fill="#ffc93c"/>${PL.map((id,i)=>`<circle cx="${44+i*16}" cy="55" r="${[3,5,5,4,9,8,6,6][i]}" fill="${B[id].c}"/>`).join('')}</svg>`;
+ $('#artSize').innerHTML=`<svg viewBox="0 0 170 110">${PL.slice().sort((a,b)=>B[a].km-B[b].km).map((id,i)=>{const r=[4,5,7,7,11,11,16,18][i];return`<circle cx="${[8,22,38,56,78,104,132,156][i]}" cy="${88-r}" r="${r}" fill="${B[id].c}"/>`}).join('')}</svg>`;
+ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{SFX.tap();show(b.dataset.go)}));
+ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.l;save();SFX.tap();applyLang();if(S.lang==='zh')say('好的，现在说中文。');if(S.lang==='en')say('','OK, English now.');if(S.lang==='both')say('好的，中文和英文一起说。','Chinese and English together.')}));
+ $('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound&&SY)SY.cancel();applyLang();if(S.sound)SFX.ding()});
+ $('#goBtn').addEventListener('click',()=>{ac();$('#intro').hidden=true;SFX.win();say(`你好，{n}！我是小小宇航员。点一个星球，我们一起去探险吧！`,`Hi {n}! I'm your little astronaut. Tap a planet and let's explore together!`)});
+ $('#track').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){SFX.tap();fly(b.dataset.id)}});
+ $('#mic').addEventListener('click',micClick);
+ $('#prevF').addEventListener('click',()=>{if(fi>0){fi--;renderFact();const f=B[cur].facts[fi];say(f[0],f[1])}});
+ $('#nextF').addEventListener('click',()=>{const b=B[cur];if(fi<b.facts.length-1){fi++;renderFact();const f=b.facts[fi];say(f[0],f[1]);SFX.tap();
+   if(fi===b.facts.length-1&&!S.facts[cur]){S.facts[cur]=1;addStars(1);say('你听完了所有知识，得到一颗星！再去点点发光的问号吧。','You heard every fact and won a star! Now tap the glowing question marks.',true)}}});
+ $('#sayF').addEventListener('click',()=>{const f=B[cur].facts[fi];say(f[0],f[1])});
+ $('#spots').addEventListener('click',e=>{const s=e.target.closest('.spot');if(!s)return;const i=+s.dataset.i,x=B[cur].finds[i],f=S.finds[cur]=S.finds[cur]||[0,0,0],isNew=!f[i];
+   if(isNew){f[i]=1;save();SFX.ding();addStars(1);renderBody()}else SFX.tap();
+   const id=cur;modal({art:art(x[0]),title:L('发现！','Discovery!'),zh:x[1],en:x[2],onClose:()=>{if(isNew&&f.every(Boolean)&&!S.badges[id])badge(id)}})});
+ $('#lander').addEventListener('click',()=>{SFX.tap();const l=$('#lander');l.classList.remove('bump');void l.offsetWidth;l.classList.add('bump');const c=pick([['我是宇航员{n}！','I am astronaut {n}!'],['这里好好玩呀！','This place is so fun!'],['我们去找发光的问号吧！','Let’s find the glowing question marks!'],[`我在${B[cur].zh}上面！`,`I'm visiting ${B[cur].en2}!`]]);say(c[0],c[1])});
+ $('#fArt').addEventListener('click',e=>{const t=e.target.closest('[data-fa]');if(!t)return;SFX.tap();if(t.dataset.fa==='draw'){$('#toDraw').click();return}const i=+t.dataset.fa,b=B[cur];modal({art:`<img src="${fart(cur,i)}" alt="">`,title:tx(`{n}画的${b.zh}`,`{n}'s ${b.en}`),zh:`这是{n}画的${b.zh}！画得真棒！`,en:`This is ${b.en2}, drawn by {n}. Beautiful!`})});
+ $('#fmapBtn').addEventListener('click',()=>{S.fmap=!S.fmap;save();SFX.tap();buildMap();if(S.fmap)say('看，这些星球都是{n}自己画的！','Look, {n} drew all these planets!');else say('这是3D星球。','These are 3D planets.')});
+ $('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const[z,en]=c.dataset.say.split('|');say(z,en)}});
+ $('#toMap').addEventListener('click',()=>{SFX.tap();show('map')});
+ $('#toDraw').addEventListener('click',()=>{SFX.tap();DRW.id=cur;DRW.step=1;show('draw');const t=stepText(cur,1);say(`我们来画${B[cur].zh}！${t[0]}`,`Let's draw ${B[cur].en2}! ${t[1]}`)});
+ $('#nextStop').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;show('map');setTimeout(()=>fly(id),150)});
+ const cv=$('#globe');
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX};vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!drag||!G)return;const dx=e.clientX-drag.x;drag.x=e.clientX;const k=dx/cv.clientWidth*3.2;G.rot-=k;vel=-k*0.5});
+ ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{drag=null}));
+ $('#refPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DRW.id=b.dataset.id;DRW.step=1;SFX.tap();renderRef();const t=stepText(DRW.id,1);say(`画${B[DRW.id].zh}。${t[0]}`,`Draw ${B[DRW.id].en2}. ${t[1]}`)});
+ $('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DRW.step=+b.dataset.n;SFX.tap();renderRef();const t=stepText(DRW.id,DRW.step);say(`第${DRW.step}步，${t[0]}`,`Step ${DRW.step}: ${t[1]}`)});
+ $('#refArt').addEventListener('click',()=>{const t=stepText(DRW.id,DRW.step);say(t[0],t[1])});
+ $('#colors').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;DRW.c=b.dataset.c;if(DRW.tool==='eraser')DRW.tool='pen';SFX.tap();renderTools()});
+ $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();
+   if(b.dataset.s){DRW.s=+b.dataset.s;if(DRW.tool==='fill')DRW.tool='pen'}else if(b.dataset.t){DRW.tool=b.dataset.t;if(DRW.tool==='fill')say('点一点圆圈里面，就能涂满颜色！','Tap inside a shape to fill it with color!')}
+   else if(b.dataset.a==='undo'){DRW.st.pop();redraw()}else if(b.dataset.a==='trace'){DRW.trace=!DRW.trace;renderRef()}
+   else if(b.dataset.a==='clear'){if(DRW.st.length)modal({title:L('要全部擦掉吗？','Clear everything?'),zh:'擦掉了就找不回来了哦。',en:'It can’t come back after this.',btns:[{zh:'不要',en:'No'},{zh:'擦掉',en:'Clear',fn:()=>{DRW.st=[];redraw()}}]})}
+   else if(b.dataset.a==='save')saveArt();renderTools()});
+ $('#playMenu').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;SFX.tap();const m=b.dataset.start;if(m==='quiz')startQuiz();else startOrder(m)});
+ $('#game').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){SFX.tap();const a=g.dataset.g;if(a==='back')playMenu();else if(a==='sayq'){const q=Q.qs[Q.i];say(q.zh,q.en)}else if(a==='sayo')say(OT[O.mode][0],OT[O.mode][1]);return}
+   const o=e.target.closest('[data-o]');if(o){answer(o.dataset.o,o);return}const p=e.target.closest('[data-p]');if(p&&!p.classList.contains('used'))tapO(p.dataset.p,p)});
+ $('#wikiGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();if(b.dataset.b)openBody(b.dataset.b);else openTopic(b.dataset.t)});
+ $('#book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+   if(t.dataset.b){const id=t.dataset.b,b=B[id];SFX.tap();if(S.badges[id])say(`这是${b.zh}徽章！`,`This is your ${b.en} badge!`);else say(`去${b.zh}找到三个发现，就能得到这枚徽章。`,`Find three discoveries on ${b.en2} to win this badge.`);return}
+   if(t.dataset.fx!=null){const f=FART[+t.dataset.fx];const b=f.id&&B[f.id];modal({art:`<img src="${f.src}" alt="" style="border-radius:18px">`,title:b?L(b.zh,b.en):L(f.zh,f.en),zh:b?`这是{n}画的${b.zh}！`:`{n}的${f.zh}，画得真好看！`,en:b?`This is ${b.en2}, drawn by {n}!`:`{n}'s ${f.en}. Beautiful!`});return}
+   if(t.dataset.gi!=null){const i=+t.dataset.gi,g=S.gallery[i];if(!g)return;modal({art:`<img src="${esc(g.img)}" alt="" style="background:#fff;border-radius:18px">`,title:g.id?L(B[g.id].zh,B[g.id].en):L('我的画','My drawing'),zh:'{n}画得真好看！',en:'What a lovely drawing, {n}!',btns:[{zh:'好的',en:'OK'},{zh:'删除这张',en:'Delete',fn:()=>{S.gallery.splice(i,1);save();renderBook()}}]});return}
+   if(t.id==='rmPhoto'){S.photo='';save();refreshAstro();renderBook();return}
+   if(t.id==='resetP')modal({title:L('要重新开始吗？','Start over?'),zh:'星星、徽章和进度都会清空，画和照片会留着。',en:'Stars, badges and progress will be cleared. Drawings and the photo stay.',speak:false,btns:[{zh:'不要',en:'No'},{zh:'重新开始',en:'Start over',fn:()=>{Object.assign(S,{stars:0,facts:{},finds:{},badges:{},wiki:{}});save();hud();renderBook()}}]})});
+ $('#book').addEventListener('change',e=>{const t=e.target;
+   if(t.id==='useCartoon'){S.cartoon=t.checked;save();refreshAstro();renderBook();return}
+   if(t.id==='kidName'){S.name=t.value.trim().slice(0,20)||'Felix';save();applyLang();return}
+   if(t.id==='upPhoto'&&t.files[0]){readImg(t.files[0],240,true,u=>{S.photo=u;save();refreshAstro();renderBook();toast(L('照片放进头盔啦！','Photo is in the helmet!'))});return}
+   if(t.id==='upArt'&&t.files.length){let n=0;[...t.files].slice(0,8).forEach(f=>readImg(f,800,false,u=>{S.gallery.unshift({img:u,id:'',t:Date.now()});S.gallery=S.gallery.slice(0,16);save();if(++n===Math.min(8,t.files.length)){renderBook();toast(L('画放进画廊啦！','Added to the gallery!'))}}))}});
+ $('#modal').addEventListener('click',e=>{const t=e.target.closest('[data-m]');if(!t||!MO)return;SFX.tap();const a=t.dataset.m;
+   if(a==='say')mSay();else if(a==='prev'){MO.pg--;mRender();mSay()}else if(a==='next'){MO.pg++;mRender();mSay();if(MO.pg===MO.pages.length-1&&MO.onLast)MO.onLast()}else mClose(+a)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MO)mClose(-1)});
+ let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{sky();if(scr==='map')buildMap();if(scr==='planet')startGlobe();if(scr==='draw')sizePaper()},150)});
+ if(SRC)$('#mic').hidden=false;
+ (async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('dictation'):null;if(d){DI=d;d.onFinal(({text})=>heard(text,true));d.onPartial(({text})=>heard(text,false));d.onState(({state})=>setL(state==='listening'));$('#mic').hidden=false}}catch(e){}})();
+}
+
+function start(data){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}
+ if(data&&typeof data.stars==='number'){const{gallery,photo,...rest}=data;Object.assign(S,rest)}
+ bind();refreshAstro();sky();applyLang();show('map');
+ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({...S,gallery:[],photo:''}))}catch(e){}}
+const H=window.claude&&window.claude.hot;
+if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
+}
+</script>
+</body>
+</html>
