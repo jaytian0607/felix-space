@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Felix 太空探险</title>
-<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. Map views also cover the big moons of other planets (Io, Europa, Titan and more) and a family of stars from neutron stars and white dwarfs to red giants and supergiants, each with its own facts. A dance party mode plays original upbeat music over planet backgrounds while the astronaut shows dance moves, with a freeze-dance game; there is also a memory match game, a connect-the-stars constellation game and a page of short kids' space videos. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
+<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. Map views also cover the big moons of other planets (Io, Europa, Titan and more) and a family of stars from neutron stars and white dwarfs to red giants and supergiants, each with its own facts. A dance party mode plays original upbeat music over planet backgrounds while the astronaut shows dance moves, with a freeze-dance game; there is also a vertical space-shooter game with a level for each world, a memory match game, a connect-the-stars constellation game and a page of short kids' space videos. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
@@ -227,6 +227,8 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
 .parent input[type=text]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#0e0c2a;color:#fff;width:min(100%,320px)}
 .parent input[type=file]{font-size:16px;color:var(--mute)}
 .parent p{font-size:15px;color:var(--mute)}
+.vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vrow select{font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:#0e0c2a;color:#fff;max-width:min(100%,420px)}
 .micb.alt{background:var(--card2)}
 .mv{display:flex;background:var(--card);border-radius:999px;padding:4px;gap:2px}
 .mv button{min-height:46px;padding:0 16px;border-radius:999px;font-size:18px;color:var(--mute)}
@@ -295,6 +297,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
   <section id="s-play" class="screen"><div class="wrap">
     <div id="playMenu"><h2 class="sec" data-zh="玩个游戏吧！" data-en="Let's play!"></h2>
       <div class="games">
+        <button class="gcard" data-start="shoot"><span id="artShoot"></span><span data-zh="太空射击" data-en="Space Blaster"></span><small data-zh="开飞船，躲陨石，打石头星" data-en="Dodge meteors, blast space rocks"></small></button>
         <button class="gcard" data-start="quiz"><span id="artQuiz"></span><span data-zh="星球问答" data-en="Planet quiz"></span><small data-zh="听问题，点对的星球" data-en="Listen and tap the right one"></small></button>
         <button class="gcard" data-start="dist"><span id="artDist"></span><span data-zh="排排队" data-en="Line up"></span><small data-zh="从离太阳最近的开始" data-en="Closest to the Sun first"></small></button>
         <button class="gcard" data-start="memory"><span id="artMem"></span><span data-zh="翻牌配对" data-en="Memory match"></span><small data-zh="找到两张一样的牌" data-en="Find two cards that match"></small></button>
@@ -464,9 +467,17 @@ const nmS=s=>s.replaceAll('{n}',S.name||'Felix');
 const tx=(zh,en)=>S.lang==='zh'?`<span class="zh">${nmT(zh)}</span>`:S.lang==='en'?`<span class="zh">${nmT(en)}</span>`:`<span class="zh">${nmT(zh)}</span><span class="en">${nmT(en)}</span>`;
 const L=(zh,en)=>S.lang==='zh'?zh:S.lang==='en'?en:zh+' '+en;
 const SY=window.speechSynthesis;let VO=[];
-const lv=()=>{try{VO=SY.getVoices()}catch(e){}};if(SY){lv();try{SY.onvoiceschanged=lv}catch(e){}}
-function voice(l){const lo=l.toLowerCase(),n=v=>v.lang.replace('_','-').toLowerCase();return VO.find(v=>n(v)===lo&&/tingting|samantha|premium|enhanced|natural/i.test(v.name))||VO.find(v=>n(v)===lo)||VO.find(v=>n(v).startsWith(lo.slice(0,2)))}
-function say(zh,en,queue){if(!S.sound||!SY)return;try{if(!queue)SY.cancel();const parts=[];if(S.lang!=='en'&&zh)parts.push([zh,'zh-CN']);if(S.lang!=='zh'&&en)parts.push([en,'en-US']);for(const[t,l]of parts){const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;u.rate=l==='zh-CN'?0.92:0.88;u.pitch=1.1;SY.speak(u)}}catch(e){}}
+const lv=()=>{try{VO=SY.getVoices()}catch(e){}try{if(scr==='book')renderBook()}catch(e){}};if(SY){lv();try{SY.onvoiceschanged=lv}catch(e){}}
+/* rank voices: natural / premium / enhanced first, never the novelty or robotic ones */
+const VBAD=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|novelty|compact/i;
+const vlang=v=>v.lang.replace('_','-').toLowerCase();
+function vscore(v,l){const lo=l.toLowerCase(),n=vlang(v),nm=v.name;let s=0;if(n===lo)s=50;else if(lo==='zh-cn'&&(n==='zh-hans'||n==='cmn-cn'))s=48;else if(n.slice(0,2)===lo.slice(0,2))s=lo==='zh-cn'&&/tw|hk/.test(n)?8:22;else return -1;
+ if(VBAD.test(nm))s-=45;if(/premium|高级|高級|優質/i.test(nm))s+=34;if(/enhanced|增强|增強|improved/i.test(nm))s+=24;if(/natural|neural/i.test(nm))s+=30;if(/google/i.test(nm))s+=16;
+ if(lo==='zh-cn'&&/xiaoyi|xiaoxiao|yunxi|lili|tingting|yu-?shu|lilian|婷婷|莉莉/i.test(nm))s+=10;if(lo==='en-us'&&/\bana\b|ava|zoe|aria|jenny|samantha|allison|nicky|evan/i.test(nm))s+=8;if(lo==='en-us'&&/\bana\b|xiaoyi/i.test(nm))s+=6;return s}
+function vlist(l){return VO.map(v=>[v,vscore(v,l)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function voice(l){const k=l==='zh-CN'?'vzh':'ven',want=S[k];if(want){const v=VO.find(x=>x.name===want);if(v)return v}return vlist(l)[0]}
+function speak1(t,l,queue){if(!SY)return;try{if(!queue)SY.cancel();const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;const nat=v&&/premium|enhanced|natural|neural|google|高级|增强/i.test(v.name);u.rate=(l==='zh-CN'?0.95:0.92)*(S.vrate||1);u.pitch=nat?1.05:1.12;SY.speak(u)}catch(e){}}
+function say(zh,en,queue){if(!S.sound||!SY)return;try{if(!queue)SY.cancel();if(S.lang!=='en'&&zh)speak1(zh,'zh-CN',true);if(S.lang!=='zh'&&en)speak1(en,'en-US',true)}catch(e){}}
 
 /* ---------- sound effects ---------- */
 let AC=null;
@@ -799,19 +810,25 @@ function tapO(id,btn){const want=O.seq[O.k];
 function renderWiki(){const tile=id=>`<button class="tile ${S.badges[id]?'done':''}" data-b="${id}"><span class="art"><img src="${img(id,120)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`,gh=(z,e)=>`<h3 class="gh">${L(z,e)}</h3>`;
  $('#wikiGrid').innerHTML=gh('卫星家族','Moons')+['moon',...MOONS].map(tile).join('')+gh('恒星家族','Stars')+SLINE.map(tile).join('')+gh('更多宇宙秘密','More space secrets')+tile('pluto')+TOP.map(t=>`<button class="tile ${S.wiki[t.id]?'done':''}" data-t="${t.id}"><span class="art">${art(t.id)}</span>${t.zh}<small>${t.en}</small></button>`).join('')}
 function openTopic(id){const t=TOP.find(x=>x.id===id);modal({art:art(t.id),title:L(t.zh,t.en),pages:t.f,onLast:()=>{if(!S.wiki[id]){S.wiki[id]=1;save();addStars(1);renderWiki()}}})}
-function renderBook(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,nb=ALL.filter(id=>S.badges[id]).length;
+function renderBook(){const po=$('#book details.parent'),wasOpen=po&&po.open;setTimeout(()=>{if(wasOpen){const d=$('#book details.parent');if(d)d.open=true}});const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,nb=ALL.filter(id=>S.badges[id]).length;
  $('#book').innerHTML=`<div class="rank">${astro('','grin')}<div><h2 class="sec">${esc(S.name)}</h2><p class="rk">${tx(r.zh,r.en)}</p><div class="pill" style="display:inline-flex">${ic('starf')}<b style="font-size:26px">${S.stars}</b></div>${nx?`<div class="bar"><i style="width:${pct}%"></i></div><p class="mute" style="margin:0">${tx(`再得 ${nx.min-S.stars} 颗星，就能成为${nx.zh}`,`${nx.min-S.stars} more stars to become a ${nx.en}`)}</p>`:''}</div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption>${L('长大要当宇航员！','Future astronaut!')}</figcaption></figure></div>
 <h2 class="sec">${esc(L(`${S.name} 的太空画`,`${S.name}'s space art`))}</h2><div class="gal fgal">${FART.map((f,i)=>`<button data-fx="${i}" class="${f.id?'cut':''}" aria-label="art ${i+1}"><img src="${f.src}" alt=""></button>`).join('')}</div>
 <h2 class="sec">${L('星球徽章','Planet badges')} <small>${nb}/${ALL.length}</small></h2><div class="grid">${ALL.map(id=>`<button class="tile badge ${S.badges[id]?'got':''}" data-b="${id}"><span class="art"><img src="${img(id,110)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')}</div>
 <h2 class="sec">${L('在游戏里画的','Drawn in the game')}</h2>${S.gallery.length?`<div class="gal">${S.gallery.map((g,i)=>`<button data-gi="${i}" aria-label="drawing ${i+1}"><img src="${esc(g.img)}" alt=""></button>`).join('')}</div>`:`<p class="mute">${tx('还没有画哦，去“画画”里画一个星球吧！','No drawings yet. Go to Draw and make a planet!')}</p>`}
 <details class="parent"><summary>${L('家长区','Grown-ups')}</summary>
 <label for="kidName">${L('小宇航员的名字','Astronaut name')}</label><input type="text" id="kidName" value="${esc(S.name)}" maxlength="20">
+${voiceUI()}
 <label><input type="checkbox" id="useCartoon" ${S.cartoon?'checked':''}> ${L('头盔里用卡通脸（不用照片）','Use a cartoon face in the helmet')}</label>
 <label for="upPhoto">${L('上传孩子的照片（会出现在宇航员头盔里）','Upload a photo (shows inside the helmet)')}</label><input type="file" id="upPhoto" accept="image/*">
 ${S.photo?`<p><button class="btn" id="rmPhoto">${L('去掉照片','Remove photo')}</button></p>`:''}
 <label for="upArt">${L('上传孩子画的星球（放进画廊）','Upload drawings (adds to the gallery)')}</label><input type="file" id="upArt" accept="image/*" multiple>
 <p>${L('照片和画只保存在这台设备的浏览器里，不会上传到任何地方。','Photos and drawings stay in this device’s browser only.')}</p>
 <p><button class="btn" id="resetP">${L('重新开始（清空星星和徽章）','Start over (clear stars and badges)')}</button></p></details>`}
+function voiceUI(){if(!SY)return'';const opt=(l,k)=>{const vs=vlist(l),best=vs[0];return`<option value="">${esc(L('自动选最好的','Pick the best automatically'))}${best?' ('+esc(best.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${S[k]===v.name?'selected':''}>${esc(v.name)}${vscore(v,l)>=70?' ★':''}</option>`).join('')};
+ return`<label for="vZh">${L('中文声音','Chinese voice')}</label><div class="vrow"><select id="vZh">${opt('zh-CN','vzh')}</select><button class="btn" data-vt="zh">${ic('speaker')}${L('试听','Try')}</button></div>
+<label for="vEn">${L('英文声音','English voice')}</label><div class="vrow"><select id="vEn">${opt('en-US','ven')}</select><button class="btn" data-vt="en">${ic('speaker')}${L('试听','Try')}</button></div>
+<label for="vRate">${L('说话速度','Speaking speed')}</label><div class="vrow"><select id="vRate">${[[0.85,'慢一点','Slower'],[1,'正常','Normal'],[1.12,'快一点','Faster']].map(([r,z,e])=>`<option value="${r}" ${(S.vrate||1)==r?'selected':''}>${L(z,e)}</option>`).join('')}</select></div>
+<p>${tx('想要更自然的声音：在 iPad 的“设置 → 辅助功能 → 朗读内容 → 声音”里，选“中文”和“English”，下载名字后面带“高级”或“增强”的声音（英文可以选 Ava 或 Zoe）。下载好以后回到这里，在上面的列表里选它，带 ★ 的是更自然的声音。','For a more natural voice: on the iPad go to Settings → Accessibility → Spoken Content → Voices, open Chinese and English, and download a voice marked Premium or Enhanced (for English, try Ava or Zoe). Then come back and pick it above. Voices marked ★ sound more natural.')}</p>`}
 function readImg(file,max,square,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h;if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=Math.max(0,(h-m)/3);sw=sh=m;w=h=max}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,w,h);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>toast(L('这张图片打不开','Could not open that image'));im.src=fr.result};fr.readAsDataURL(file)}
 function refreshAstro(){$('#brandAstro').innerHTML=astro();$('#introAstro').innerHTML=astro()}
 
@@ -874,17 +891,20 @@ function bind(){
    else if(b.dataset.a==='undo'){DRW.st.pop();redraw()}else if(b.dataset.a==='trace'){DRW.trace=!DRW.trace;renderRef()}
    else if(b.dataset.a==='clear'){if(DRW.st.length)modal({title:L('要全部擦掉吗？','Clear everything?'),zh:'擦掉了就找不回来了哦。',en:'It can’t come back after this.',btns:[{zh:'不要',en:'No'},{zh:'擦掉',en:'Clear',fn:()=>{DRW.st=[];redraw()}}]})}
    else if(b.dataset.a==='save')saveArt();renderTools()});
- $('#playMenu').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;SFX.tap();const m=b.dataset.start;if(m==='quiz')startQuiz();else if(m==='memory'||m==='sky'){GM=m;showGame();window.MORE.game(m,$('#game'))}else startOrder(m)});
+ $('#playMenu').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;SFX.tap();const m=b.dataset.start;if(m==='quiz')startQuiz();else if(m==='shoot'&&window.SHOOT)window.SHOOT.open();else if(m==='memory'||m==='sky'){GM=m;showGame();window.MORE.game(m,$('#game'))}else startOrder(m)});
  $('#game').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){SFX.tap();const a=g.dataset.g;if(a==='back')playMenu();else if(GM==='memory'||GM==='sky')window.MORE.gclick(a,g);else if(a==='sayq'){const q=Q.qs[Q.i];say(q.zh,q.en)}else if(a==='sayo')say(OT[O.mode][0],OT[O.mode][1]);return}
    const o=e.target.closest('[data-o]');if(o){answer(o.dataset.o,o);return}const p=e.target.closest('[data-p]');if(p&&!p.classList.contains('used'))tapO(p.dataset.p,p)});
  $('#wikiGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();if(b.dataset.b)openBody(b.dataset.b);else openTopic(b.dataset.t)});
  $('#book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+   if(t.dataset.vt){if(t.dataset.vt==='zh')speak1('你好{n}！我是你的宇航员小伙伴，我们一起飞去火星吧！','zh-CN');else speak1('Hi {n}! I am your astronaut buddy. Let’s fly to Mars together!','en-US');return}
    if(t.dataset.b){const id=t.dataset.b,b=B[id];SFX.tap();if(S.badges[id])say(`这是${b.zh}徽章！`,`This is your ${b.en} badge!`);else say(`去${b.zh}找到三个发现，就能得到这枚徽章。`,`Find three discoveries on ${b.en2} to win this badge.`);return}
    if(t.dataset.fx!=null){const f=FART[+t.dataset.fx];const b=f.id&&B[f.id];modal({art:`<img src="${f.src}" alt="" style="border-radius:18px">`,title:b?L(b.zh,b.en):L(f.zh,f.en),zh:b?`这是{n}画的${b.zh}！`:`{n}的${f.zh}，画得真好看！`,en:b?`This is ${b.en2}, drawn by {n}!`:`{n}'s ${f.en}. Beautiful!`});return}
    if(t.dataset.gi!=null){const i=+t.dataset.gi,g=S.gallery[i];if(!g)return;modal({art:`<img src="${esc(g.img)}" alt="" style="background:#fff;border-radius:18px">`,title:g.id?L(B[g.id].zh,B[g.id].en):L('我的画','My drawing'),zh:'{n}画得真好看！',en:'What a lovely drawing, {n}!',btns:[{zh:'好的',en:'OK'},{zh:'删除这张',en:'Delete',fn:()=>{S.gallery.splice(i,1);save();renderBook()}}]});return}
    if(t.id==='rmPhoto'){S.photo='';save();refreshAstro();renderBook();return}
    if(t.id==='resetP')modal({title:L('要重新开始吗？','Start over?'),zh:'星星、徽章和进度都会清空，画和照片会留着。',en:'Stars, badges and progress will be cleared. Drawings and the photo stay.',speak:false,btns:[{zh:'不要',en:'No'},{zh:'重新开始',en:'Start over',fn:()=>{Object.assign(S,{stars:0,facts:{},finds:{},badges:{},wiki:{},adv:{at:'earth',done:{},best:{},auto:!!(S.adv&&S.adv.auto)}});save();hud();renderBook()}}]})});
  $('#book').addEventListener('change',e=>{const t=e.target;
+   if(t.id==='vZh'||t.id==='vEn'){S[t.id==='vZh'?'vzh':'ven']=t.value;save();speak1(t.id==='vZh'?'你好{n}，我们一起去太空探险吧！':'Hi {n}! Let’s explore space together!',t.id==='vZh'?'zh-CN':'en-US');return}
+   if(t.id==='vRate'){S.vrate=+t.value;save();speak1('你好{n}，我们一起去太空探险吧！','zh-CN');return}
    if(t.id==='useCartoon'){S.cartoon=t.checked;save();refreshAstro();renderBook();return}
    if(t.id==='kidName'){S.name=t.value.trim().slice(0,20)||'Felix';save();applyLang();return}
    if(t.id==='upPhoto'&&t.files[0]){readImg(t.files[0],240,true,u=>{S.photo=u;save();refreshAstro();renderBook();toast(L('照片放进头盔啦！','Photo is in the helmet!'))});return}
@@ -908,5 +928,6 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 </script>
 <script src="adv.js"></script>
 <script src="more.js"></script>
+<script src="shoot.js"></script>
 </body>
 </html>
