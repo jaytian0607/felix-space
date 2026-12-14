@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Felix 太空探险</title>
-<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
+<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +34,7 @@ h1{font-size:clamp(22px,3.2vw,34px);line-height:1.05;margin:0;font-weight:800}
 main{overflow:hidden}
 .screen{display:none;height:100%;overflow:auto}
 .screen.on{display:block}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(10,9,32,.9);border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(10,9,32,.9);border-top:1px solid var(--line)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border-radius:18px;color:var(--mute);font-size:15px;line-height:1.1;padding:6px 2px;text-align:center}
 nav button .ic{width:30px;height:30px}
 nav button[aria-current=page]{background:var(--card2);color:#fff}
@@ -291,9 +291,11 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
   </div></section>
   <section id="s-wiki" class="screen"><div class="wrap"><h2 class="sec" data-zh="宇宙百科" data-en="Space book"></h2><p class="lead" data-zh="点一张卡片，听更多宇宙的秘密。" data-en="Tap a card to hear more space secrets."></p><div class="grid" id="wikiGrid"></div></div></section>
   <section id="s-book" class="screen"><div class="wrap" id="book"></div></section>
+  <section id="s-adv" class="screen"><div class="wrap" id="advWrap"></div></section>
 </main>
 <nav>
   <button data-go="map"><i data-ic="map"></i><span data-zh="星图" data-en="Map"></span></button>
+  <button data-go="adv"><i data-ic="rocket"></i><span data-zh="冒险" data-en="Adventure"></span></button>
   <button data-go="draw"><i data-ic="brush"></i><span data-zh="画画" data-en="Draw"></span></button>
   <button data-go="play"><i data-ic="play"></i><span data-zh="游戏" data-en="Play"></span></button>
   <button data-go="wiki"><i data-ic="book"></i><span data-zh="百科" data-en="Learn"></span></button>
@@ -315,7 +317,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- state ---------- */
 const KEY='felix-space-v1';
-const S={name:'Felix',lang:'both',sound:true,stars:0,facts:{},finds:{},badges:{},wiki:{},photo:'',gallery:[],last:'earth',fmap:true,cartoon:false};
+const S={name:'Felix',lang:'both',sound:true,stars:0,facts:{},finds:{},badges:{},wiki:{},photo:'',gallery:[],last:'earth',fmap:true,cartoon:false,adv:{at:'earth',done:{},best:{},auto:false}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(S.gallery.length>1){S.gallery.pop();save()}}}
 
 /* ---------- content ---------- */
@@ -558,9 +560,9 @@ function mSay(){const[z,e]=MO.pages[MO.pg];say(z,e)}
 function mClose(i){const o=MO;$('#modal').hidden=true;MO=null;const b=(o.btns||[])[i];if(b&&b.fn)b.fn();if(o.onClose)o.onClose();if(MQ.length)setTimeout(()=>modal(MQ.shift()),300)}
 
 /* ---------- navigation ---------- */
-const SCR=['map','planet','draw','play','wiki','book'];let scr='';
+const SCR=['map','planet','draw','play','wiki','book','adv'];let scr='';
 function show(n){scr=n;for(const s of SCR)$('#s-'+s).classList.toggle('on',s===n);const tab=n==='planet'?'map':n;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab?'page':'false'));
- if(n!=='planet')stopGlobe();if(n==='map')requestAnimationFrame(buildMap);if(n==='draw')enterDraw();if(n==='play')playMenu();if(n==='wiki')renderWiki();if(n==='book')renderBook()}
+ if(n!=='planet')stopGlobe();if(n==='map')requestAnimationFrame(buildMap);if(n==='draw')enterDraw();if(n==='play')playMenu();if(n==='wiki')renderWiki();if(n==='book')renderBook();if(n==='adv'&&window.ADV)window.ADV.render()}
 
 /* ---------- solar system map ---------- */
 const MAPB=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'];
@@ -712,7 +714,7 @@ function applyLang(){document.querySelectorAll('[data-zh]').forEach(el=>el.textC
  const t=L(`${S.name}的太空探险`,`${S.name}'s space adventure`);$('#h1').textContent=t;$('#introT').textContent=t;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));document.documentElement.lang=S.lang==='en'?'en':'zh-CN';hud();
  $('#snd').innerHTML=ic(S.sound?'speaker':'mute');
- if(scr==='planet')renderBody();else if(scr==='map')buildMap();else if(scr==='draw'){renderRef();renderTools()}else if(scr==='wiki')renderWiki();else if(scr==='book')renderBook();else if(scr==='play'){if(GM==='quiz')drawQ(false);else if(GM==='order')drawO()}}
+ if(scr==='planet')renderBody();else if(scr==='map')buildMap();else if(scr==='draw'){renderRef();renderTools()}else if(scr==='wiki')renderWiki();else if(scr==='book')renderBook();else if(scr==='adv'&&window.ADV)window.ADV.render();else if(scr==='play'){if(GM==='quiz')drawQ(false);else if(GM==='order')drawO()}}
 
 /* ---------- events ---------- */
 function bind(){
@@ -762,7 +764,7 @@ function bind(){
    if(t.dataset.fx!=null){const f=FART[+t.dataset.fx];const b=f.id&&B[f.id];modal({art:`<img src="${f.src}" alt="" style="border-radius:18px">`,title:b?L(b.zh,b.en):L(f.zh,f.en),zh:b?`这是{n}画的${b.zh}！`:`{n}的${f.zh}，画得真好看！`,en:b?`This is ${b.en2}, drawn by {n}!`:`{n}'s ${f.en}. Beautiful!`});return}
    if(t.dataset.gi!=null){const i=+t.dataset.gi,g=S.gallery[i];if(!g)return;modal({art:`<img src="${esc(g.img)}" alt="" style="background:#fff;border-radius:18px">`,title:g.id?L(B[g.id].zh,B[g.id].en):L('我的画','My drawing'),zh:'{n}画得真好看！',en:'What a lovely drawing, {n}!',btns:[{zh:'好的',en:'OK'},{zh:'删除这张',en:'Delete',fn:()=>{S.gallery.splice(i,1);save();renderBook()}}]});return}
    if(t.id==='rmPhoto'){S.photo='';save();refreshAstro();renderBook();return}
-   if(t.id==='resetP')modal({title:L('要重新开始吗？','Start over?'),zh:'星星、徽章和进度都会清空，画和照片会留着。',en:'Stars, badges and progress will be cleared. Drawings and the photo stay.',speak:false,btns:[{zh:'不要',en:'No'},{zh:'重新开始',en:'Start over',fn:()=>{Object.assign(S,{stars:0,facts:{},finds:{},badges:{},wiki:{}});save();hud();renderBook()}}]})});
+   if(t.id==='resetP')modal({title:L('要重新开始吗？','Start over?'),zh:'星星、徽章和进度都会清空，画和照片会留着。',en:'Stars, badges and progress will be cleared. Drawings and the photo stay.',speak:false,btns:[{zh:'不要',en:'No'},{zh:'重新开始',en:'Start over',fn:()=>{Object.assign(S,{stars:0,facts:{},finds:{},badges:{},wiki:{},adv:{at:'earth',done:{},best:{},auto:!!(S.adv&&S.adv.auto)}});save();hud();renderBook()}}]})});
  $('#book').addEventListener('change',e=>{const t=e.target;
    if(t.id==='useCartoon'){S.cartoon=t.checked;save();refreshAstro();renderBook();return}
    if(t.id==='kidName'){S.name=t.value.trim().slice(0,20)||'Felix';save();applyLang();return}
@@ -776,6 +778,7 @@ function bind(){
  (async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('dictation'):null;if(d){DI=d;d.onFinal(({text})=>heard(text,true));d.onPartial(({text})=>heard(text,false));d.onState(({state})=>setL(state==='listening'));$('#mic').hidden=false}}catch(e){}})();
 }
 
+window.FX={S,B,say,SFX,tone,save,addStars,confetti,modal,L,tx,ic,fart,FA,img,show,astro,nmS};
 function start(data){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}
  if(data&&typeof data.stars==='number'){const{gallery,photo,...rest}=data;Object.assign(S,rest)}
  bind();refreshAstro();sky();applyLang();show('map');
@@ -784,5 +787,6 @@ const H=window.claude&&window.claude.hot;
 if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
+<script src="adv.js"></script>
 </body>
 </html>
