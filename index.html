@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Felix 太空探险</title>
-<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
+<meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. Map views also cover the big moons of other planets (Io, Europa, Titan and more) and a family of stars from neutron stars and white dwarfs to red giants and supergiants, each with its own facts. A dance party mode plays original upbeat music over planet backgrounds while the astronaut shows dance moves, with a freeze-dance game; there is also a memory match game, a connect-the-stars constellation game and a page of short kids' space videos. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
@@ -34,8 +34,8 @@ h1{font-size:clamp(22px,3.2vw,34px);line-height:1.05;margin:0;font-weight:800}
 main{overflow:hidden}
 .screen{display:none;height:100%;overflow:auto}
 .screen.on{display:block}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(10,9,32,.9);border-top:1px solid var(--line)}
-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border-radius:18px;color:var(--mute);font-size:15px;line-height:1.1;padding:6px 2px;text-align:center}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(10,9,32,.9);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;border-radius:18px;color:var(--mute);font-size:clamp(13px,1.7vw,15px);line-height:1.1;padding:6px 2px;text-align:center}
 nav button .ic{width:30px;height:30px}
 nav button[aria-current=page]{background:var(--card2);color:#fff}
 .mute{color:var(--mute)}
@@ -47,6 +47,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
 .mapbar{display:flex;align-items:center;gap:12px;padding:2px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));flex-wrap:wrap;min-height:56px}
 .hint{margin:0;font-size:clamp(18px,2.4vw,24px)}
 .micb{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:var(--acc);font-size:18px;font-weight:600}
+.micb[hidden]{display:none}
 .micb.on{background:var(--good);color:#06301a;animation:bump 1s infinite}
 #heard{color:var(--sky);font-size:20px}
 .space{overflow-x:auto;overflow-y:hidden;height:100%;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -227,6 +228,16 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
 .parent input[type=file]{font-size:16px;color:var(--mute)}
 .parent p{font-size:15px;color:var(--mute)}
 .micb.alt{background:var(--card2)}
+.mv{display:flex;background:var(--card);border-radius:999px;padding:4px;gap:2px}
+.mv button{min-height:46px;padding:0 16px;border-radius:999px;font-size:18px;color:var(--mute)}
+.mv button[aria-pressed=true]{background:var(--sun);color:#3a2a00;font-weight:800}
+.gh{grid-column:1/-1;margin:14px 0 0;font-size:26px;color:var(--sky)}
+.gh small{font-size:15px;color:var(--mute);margin-left:8px}
+.rel{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}
+.rel[hidden]{display:none}
+.rel p{margin:0;font-size:19px;flex:1 1 180px}
+.rel .frow button{background:var(--card2)}
+.rel .frow button img{padding:6px}
 .pb.fa img{border-radius:50%}
 .pb.fa.sun img{box-shadow:0 0 70px 24px rgba(255,170,50,.55)}
 .fcard{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left}
@@ -256,7 +267,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
 </header>
 <main>
   <section id="s-map" class="screen">
-    <div class="mapbar"><p class="hint" data-zh="点一个星球，宇航员就会飞过去！" data-en="Tap a planet and the astronaut will fly there!"></p><button id="mic" class="micb" hidden><i data-ic="mic"></i><span data-zh="说星球名字" data-en="Say a planet"></span></button><button id="fmapBtn" class="micb alt"></button><span id="heard"></span></div>
+    <div class="mapbar"><p class="hint" data-zh="点一个星球，宇航员就会飞过去！" data-en="Tap a planet and the astronaut will fly there!"></p><button id="mic" class="micb" hidden><i data-ic="mic"></i><span data-zh="说星球名字" data-en="Say a planet"></span></button><div class="mv" id="mapv" role="group" aria-label="View"><button data-v="sol" data-zh="太阳系" data-en="Planets"></button><button data-v="moons" data-zh="卫星" data-en="Moons"></button><button data-v="stars" data-zh="恒星" data-en="Stars"></button></div><button id="fmapBtn" class="micb alt"></button><span id="heard"></span></div>
     <div class="space" id="space"><div class="track" id="track"></div></div>
   </section>
   <section id="s-planet" class="screen">
@@ -269,6 +280,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
         </div>
         <div id="found" class="found"></div>
         <div class="chips" id="chips"></div>
+        <div class="card rel" id="rel"></div>
         <div class="card fcard" id="fArt"></div>
         <div class="acts"><button class="btn" id="toMap"><i data-ic="map"></i><span data-zh="星图" data-en="Map"></span></button><button class="btn" id="toDraw"><i data-ic="brush"></i><span data-zh="画它" data-en="Draw it"></span></button><button class="btn main" id="nextStop"></button></div>
       </div>
@@ -285,6 +297,8 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
       <div class="games">
         <button class="gcard" data-start="quiz"><span id="artQuiz"></span><span data-zh="星球问答" data-en="Planet quiz"></span><small data-zh="听问题，点对的星球" data-en="Listen and tap the right one"></small></button>
         <button class="gcard" data-start="dist"><span id="artDist"></span><span data-zh="排排队" data-en="Line up"></span><small data-zh="从离太阳最近的开始" data-en="Closest to the Sun first"></small></button>
+        <button class="gcard" data-start="memory"><span id="artMem"></span><span data-zh="翻牌配对" data-en="Memory match"></span><small data-zh="找到两张一样的牌" data-en="Find two cards that match"></small></button>
+        <button class="gcard" data-start="sky"><span id="artSky"></span><span data-zh="星座连线" data-en="Star pictures"></span><small data-zh="按顺序点星星，连出图案" data-en="Tap stars in order to draw a picture"></small></button>
         <button class="gcard" data-start="size"><span id="artSize"></span><span data-zh="比大小" data-en="Small to big"></span><small data-zh="从最小排到最大" data-en="Smallest to biggest"></small></button>
       </div></div>
     <div id="game" hidden></div>
@@ -292,10 +306,14 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
   <section id="s-wiki" class="screen"><div class="wrap"><h2 class="sec" data-zh="宇宙百科" data-en="Space book"></h2><p class="lead" data-zh="点一张卡片，听更多宇宙的秘密。" data-en="Tap a card to hear more space secrets."></p><div class="grid" id="wikiGrid"></div></div></section>
   <section id="s-book" class="screen"><div class="wrap" id="book"></div></section>
   <section id="s-adv" class="screen"><div class="wrap" id="advWrap"></div></section>
+  <section id="s-video" class="screen"><div class="wrap" id="vidWrap"></div></section>
+  <section id="s-dance" class="screen"><div id="danceWrap" class="dance"></div></section>
 </main>
 <nav>
   <button data-go="map"><i data-ic="map"></i><span data-zh="星图" data-en="Map"></span></button>
   <button data-go="adv"><i data-ic="rocket"></i><span data-zh="冒险" data-en="Adventure"></span></button>
+  <button data-go="dance"><i data-ic="music"></i><span data-zh="跳舞" data-en="Dance"></span></button>
+  <button data-go="video"><i data-ic="tv"></i><span data-zh="视频" data-en="Videos"></span></button>
   <button data-go="draw"><i data-ic="brush"></i><span data-zh="画画" data-en="Draw"></span></button>
   <button data-go="play"><i data-ic="play"></i><span data-zh="游戏" data-en="Play"></span></button>
   <button data-go="wiki"><i data-ic="book"></i><span data-zh="百科" data-en="Learn"></span></button>
@@ -317,7 +335,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- state ---------- */
 const KEY='felix-space-v1';
-const S={name:'Felix',lang:'both',sound:true,stars:0,facts:{},finds:{},badges:{},wiki:{},photo:'',gallery:[],last:'earth',fmap:true,cartoon:false,adv:{at:'earth',done:{},best:{},auto:false}};
+const S={name:'Felix',lang:'both',sound:true,mapv:'sol',stars:0,facts:{},finds:{},badges:{},wiki:{},photo:'',gallery:[],last:'earth',fmap:true,cartoon:false,adv:{at:'earth',done:{},best:{},auto:false}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(S.gallery.length>1){S.gallery.pop();save()}}}
 
 /* ---------- content ---------- */
@@ -356,6 +374,60 @@ pluto:{zh:'冥王星',en:'Pluto',km:1188,ord:9,c:'#d3b791',col:['浅棕色','lig
  facts:[['冥王星是一颗矮行星。','Pluto is a dwarf planet.'],['冥王星比月亮还要小。','Pluto is smaller than our Moon.'],['冥王星离太阳非常远，非常冷。','Pluto is very far from the Sun and very cold.'],['冥王星绕太阳一圈要248年。','Pluto takes 248 years to go around the Sun.']],
  finds:[['heart','冥王星上有一个大大的爱心！','Pluto has a giant heart on it!'],['rocket','2015年，新视野号飞船飞过冥王星，拍了好多照片。','In 2015, the New Horizons spacecraft flew past Pluto and took pictures.'],['moons','冥王星有五个卫星，最大的叫卡戎。','Pluto has five moons. The biggest one is Charon.']]}
 };
+/* moons of other worlds, and the star family */
+Object.assign(B,{
+phobos:{zh:'火卫一',en:'Phobos',km:11,c:'#7a6a5c',host:'mars',col:['灰棕色','grey-brown'],draw:['画成土豆的样子，再点几个坑','Make it potato-shaped with a few craters'],al:['火卫一','phobos'],
+ facts:[['火卫一是火星的小卫星，长得像一个土豆！','Phobos is a little moon of Mars. It looks like a potato!'],['火卫一非常小，开车几个小时就能绕它一圈。','Phobos is so small you could drive around it in a few hours.'],['火卫一飞得很快，一天能绕火星转三圈。','Phobos is fast. It goes around Mars three times a day.'],['很久很久以后，火卫一可能会碎成一圈光环。','A very long time from now, Phobos may break up into a ring.']],
+ finds:[['potato','火卫一不是圆的，因为它太小了，没办法把自己拉成球。','Phobos isn’t round. It’s too small to pull itself into a ball.'],['crater','火卫一上有一个特别大的坑，叫斯蒂克尼坑。','Phobos has one giant crater called Stickney.'],['clock','从火星上看，火卫一一天升起两次！','From Mars, you can see Phobos rise twice a day!']]},
+io:{zh:'木卫一',en:'Io',km:1822,c:'#e2c341',host:'jupiter',col:['黄色和橙色','yellow and orange'],draw:['点上黑色和橙色的火山斑点','Add black and orange volcano spots'],al:['木卫一','艾奥','io'],
+ facts:[['木卫一是木星的卫星，上面有四百多座火山！','Io is a moon of Jupiter with more than 400 volcanoes!'],['木卫一是太阳系里火山最多的地方。','Io is the most volcanic place in the Solar System.'],['木卫一黄黄的，因为上面有很多硫磺。','Io is yellow because it’s covered in sulfur.'],['木卫一的火山能把东西喷到几百公里高！','Io’s volcanoes can shoot stuff hundreds of kilometers high!']],
+ finds:[['volcano','看！一座火山正在喷发！','Look! A volcano is erupting!'],['hot','木卫一的岩浆比金星表面还要热。','Io’s lava is even hotter than the surface of Venus.'],['moons','木卫一是伽利略发现的四颗大卫星之一。','Io is one of four big moons Galileo discovered.']]},
+europa:{zh:'木卫二',en:'Europa',km:1561,c:'#e6dac4',host:'jupiter',col:['奶白色','creamy white'],draw:['画很多棕色的细线，像冰上的裂缝','Draw lots of thin brown lines, like cracks in ice'],al:['木卫二','欧罗巴','europa'],
+ facts:[['木卫二是木星的卫星，外面包着一层厚厚的冰。','Europa is a moon of Jupiter covered in thick ice.'],['冰下面藏着一个大海洋，水比地球上所有的海还多！','Under the ice is an ocean with more water than all of Earth’s oceans!'],['科学家想知道，那片海里有没有小生命。','Scientists wonder if tiny living things swim in that ocean.'],['2024年，欧罗巴快帆号飞船出发去看它啦！','In 2024, the Europa Clipper spacecraft blasted off to visit it!']],
+ finds:[['ice','冰面上有好多裂缝，像打碎的鸡蛋壳。','The ice is full of cracks, like a broken eggshell.'],['ocean','冰下面是一个又深又黑的海洋。','Under the ice is a deep, dark ocean.'],['geyser','有时候水会从冰缝里喷出来！','Sometimes water sprays out of the cracks!']]},
+ganymede:{zh:'木卫三',en:'Ganymede',km:2634,c:'#9c907e',host:'jupiter',col:['灰色和棕色','grey and brown'],draw:['画深色和浅色的大块','Draw dark and light patches'],al:['木卫三','盖尼米德','ganymede'],
+ facts:[['木卫三是太阳系里最大的卫星！','Ganymede is the biggest moon in the Solar System!'],['木卫三比水星还要大。','Ganymede is even bigger than the planet Mercury.'],['木卫三有自己的磁场，是唯一有磁场的卫星。','Ganymede is the only moon with its own magnetic field.'],['它的冰下面，可能也藏着一片海。','There may be an ocean hidden under its ice too.']],
+ finds:[['crater','深色的地方很老，浅色的地方有很多沟沟。','The dark parts are old. The light parts have long grooves.'],['ocean','冰层下面可能有咸咸的海水。','There may be salty water under the ice.'],['rocket','欧洲的JUICE飞船正在飞去看木卫三。','Europe’s JUICE spacecraft is on its way to Ganymede.']]},
+callisto:{zh:'木卫四',en:'Callisto',km:2410,c:'#5d5246',host:'jupiter',col:['深棕色','dark brown'],draw:['点上很多白色的小坑','Dot lots of little white craters'],al:['木卫四','卡利斯托','callisto'],
+ facts:[['木卫四是木星的第二大卫星。','Callisto is Jupiter’s second biggest moon.'],['木卫四是陨石坑最多的星球之一，坑挨着坑！','Callisto is one of the most cratered worlds. Craters everywhere!'],['它的表面很老很老，几十亿年都没怎么变。','Its surface is very old and hasn’t changed for billions of years.']],
+ finds:[['crater','这么多坑，是被太空石头砸了好久好久留下的。','So many craters from space rocks hitting it for ages.'],['cold','木卫四离木星远一些，非常非常冷。','Callisto is far from Jupiter and very, very cold.'],['moons','木卫四是木星四颗大卫星里最外面的一颗。','Callisto is the outermost of Jupiter’s four big moons.']]},
+titan:{zh:'土卫六',en:'Titan',km:2575,c:'#e09a3c',host:'saturn',col:['橙色','orange'],draw:['涂一层朦朦胧胧的橙色，加几个深色的湖','Color it hazy orange and add some dark lakes'],al:['土卫六','泰坦','titan'],
+ facts:[['土卫六是土星最大的卫星，包着厚厚的橙色空气。','Titan is Saturn’s biggest moon, wrapped in thick orange air.'],['土卫六上会下雨，还有河流和湖泊！','It rains on Titan, and it has rivers and lakes!'],['不过那里的雨不是水，是一种叫甲烷的东西。','But the rain isn’t water. It’s a stuff called methane.'],['2005年，惠更斯号探测器降落在了土卫六上。','In 2005, the Huygens probe landed on Titan.']],
+ finds:[['lake','这是一个甲烷湖，冷得不得了。','This is a lake of methane, super cold.'],['cloud','橙色的雾把土卫六包得严严实实。','Orange haze wraps Titan up tight.'],['rocket','以后会有一架叫“蜻蜓”的直升机飞去土卫六。','One day a helicopter called Dragonfly will fly on Titan.']]},
+enceladus:{zh:'土卫二',en:'Enceladus',km:252,c:'#eef4f8',host:'saturn',col:['雪白色','snow white'],draw:['在底部画几条蓝色的“老虎纹”','Draw blue tiger stripes near the bottom'],al:['土卫二','恩克拉多斯','enceladus'],
+ facts:[['土卫二是一颗小小的、雪白的冰卫星。','Enceladus is a small, snow-white icy moon.'],['它是太阳系里最白最亮的星球之一，像新下的雪。','It’s one of the whitest, shiniest worlds, like fresh snow.'],['土卫二的南边会喷出高高的水柱！','Enceladus shoots tall jets of water out of its south pole!'],['喷出来的冰粒，变成了土星的一圈光环。','The icy spray makes one of Saturn’s rings.']],
+ finds:[['geyser','哗！一百多个喷泉把冰水喷向太空。','Whoosh! Over 100 geysers spray icy water into space.'],['ocean','冰下面有一个藏起来的海洋。','There’s a hidden ocean under the ice.'],['ring','土星的E环就是它喷出来的冰做的。','Saturn’s E ring is made of its icy spray.']]},
+triton:{zh:'海卫一',en:'Triton',km:1353,c:'#d7b9a8',host:'neptune',col:['粉白色','pinkish white'],draw:['画粉色的冰冠，再加几道深色条纹','Draw a pink ice cap and a few dark streaks'],al:['海卫一','特里同','triton'],
+ facts:[['海卫一是海王星最大的卫星。','Triton is Neptune’s biggest moon.'],['它是倒着绕海王星转的，和别的大卫星方向相反！','It goes around Neptune backwards, the opposite way to other big moons!'],['海卫一冷极了，大约零下235度。','Triton is freezing, about minus 235 degrees.'],['海卫一上有喷出氮气的冰火山。','Triton has ice volcanoes that puff out nitrogen.']],
+ finds:[['geyser','黑色的烟柱是氮气喷泉吹出来的。','Dark plumes come from nitrogen geysers.'],['cold','海卫一是太阳系里最冷的地方之一。','Triton is one of the coldest places in the Solar System.'],['spin','它倒着转，所以科学家觉得它是被海王星抓来的。','It goes backwards, so scientists think Neptune captured it.']]},
+charon:{zh:'冥卫一',en:'Charon',km:606,c:'#a39d95',host:'pluto',col:['灰色','grey'],draw:['在顶上画一顶红色的“小帽子”','Draw a red cap on top'],al:['冥卫一','卡戎','charon'],
+ facts:[['冥卫一是冥王星最大的卫星，有冥王星一半那么大。','Charon is Pluto’s biggest moon, half as wide as Pluto.'],['冥王星和冥卫一手拉手，一起转圈圈，像在跳舞！','Pluto and Charon spin around each other, like they are dancing!'],['冥卫一的北极有一顶红色的“帽子”。','Charon has a red cap at its north pole.'],['2015年，新视野号飞过冥卫一，拍下了它的照片。','In 2015, New Horizons flew past Charon and took its picture.']],
+ finds:[['dance','冥王星和冥卫一总是用同一面看着对方。','Pluto and Charon always face each other with the same side.'],['heart','从冥卫一上看，冥王星的大爱心就挂在天上。','From Charon, you could see Pluto’s big heart in the sky.'],['crater','冥卫一上有长长的峡谷，比地球上的还深。','Charon has long canyons, deeper than Earth’s.']]},
+neutron:{zh:'中子星',en:'Neutron star',en2:'a neutron star',km:10,c:'#bcd3ff',fam:['大恒星爆炸后剩下的小核','The tiny core left after a big star explodes'],base:'earth',col:['蓝白色','blue-white'],draw:['画一个很小的球，两边画两道光束','Draw a tiny ball with two light beams'],al:['中子星','脉冲星','neutron','pulsar'],
+ facts:[['中子星是超级大的恒星爆炸以后，剩下的小核心。','A neutron star is the tiny core left after a giant star explodes.'],['中子星只有一座城市那么大，大约20公里宽。','A neutron star is only as big as a city, about 20 kilometers wide.'],['它特别特别重，一小勺就像一座大山那么重！','It is super heavy. One teaspoon weighs as much as a mountain!'],['有的中子星转得飞快，一秒钟能转好几百圈！','Some neutron stars spin hundreds of times every second!']],
+ finds:[['beam','会转圈发光的中子星叫脉冲星，像太空里的灯塔。','Spinning neutron stars that flash are pulsars, like space lighthouses.'],['spoon','一小勺中子星，比地球上所有的大象加起来还重。','A teaspoon of neutron star weighs more than all the elephants on Earth.'],['boom','它是从一次超新星大爆炸里诞生的。','It was born in a giant supernova explosion.']]},
+whitedwarf:{zh:'白矮星',en:'White dwarf',en2:'a white dwarf',km:5800,c:'#e8f0ff',fam:['像太阳一样的恒星老了以后','What a star like the Sun becomes when it gets old'],base:'earth',col:['白色','white'],draw:['画一个小小的、发白光的球','Draw a small ball glowing white'],al:['白矮星','white dwarf','sirius b'],
+ facts:[['白矮星是像太阳这样的恒星，老了以后变成的样子。','A white dwarf is what a star like our Sun becomes when it gets old.'],['白矮星和地球差不多大，可是比地球重好多好多。','A white dwarf is about as big as Earth, but much, much heavier.'],['一小勺白矮星，就有一头大象那么重！','One teaspoon of white dwarf weighs as much as an elephant!'],['天狼星旁边就有一颗白矮星，叫天狼星B。','Next to the bright star Sirius there is a white dwarf called Sirius B.']],
+ finds:[['spoon','白矮星的东西被挤得紧紧的，所以特别重。','A white dwarf is squeezed so tight that it is super heavy.'],['cold','它不会再变亮了，会慢慢地、慢慢地变凉。','It doesn’t get brighter. It slowly, slowly cools down.'],['starlife','大约50亿年以后，我们的太阳也会变成白矮星。','In about 5 billion years, our Sun will become a white dwarf too.']]},
+reddwarf:{zh:'红矮星',en:'Red dwarf',en2:'a red dwarf',km:107000,c:'#ff7350',fam:['宇宙里最多的恒星','The most common kind of star'],base:'sun',col:['红色','red'],draw:['涂成暖暖的红色','Color it a warm red'],al:['红矮星','red dwarf','proxima'],
+ facts:[['红矮星是比太阳小、比太阳凉的恒星。','A red dwarf is a star that is smaller and cooler than the Sun.'],['宇宙里最多的恒星，就是红矮星！','Red dwarfs are the most common stars in the universe!'],['离我们最近的恒星比邻星，就是一颗红矮星。','Proxima Centauri, the closest star to us, is a red dwarf.'],['红矮星能活好久好久，比太阳还要久得多。','Red dwarfs live for a very, very long time, much longer than the Sun.']],
+ finds:[['lightyear','比邻星离我们4.2光年，光要跑4年多才到。','Proxima Centauri is 4.2 light years away. Its light takes over 4 years to get here.'],['moons','比邻星旁边也有行星在转。','Proxima Centauri has planets going around it too.'],['clock','红矮星可以发光几万亿年！','Red dwarfs can shine for trillions of years!']]},
+redgiant:{zh:'红巨星',en:'Red giant',en2:'a red giant',km:30600000,c:'#ff8a4a',fam:['恒星老了会膨胀成红巨星','Old stars puff up into red giants'],base:'sun',col:['橙红色','orange-red'],draw:['画一个超大的、橙红色的球','Draw a huge orange-red ball'],al:['红巨星','red giant','aldebaran'],
+ facts:[['恒星变老的时候，会像气球一样鼓起来，变成红巨星。','When a star gets old, it puffs up like a balloon into a red giant.'],['毕宿五是一颗红巨星，比太阳大40多倍。','Aldebaran is a red giant more than 40 times wider than the Sun.'],['大约50亿年以后，我们的太阳也会变成红巨星。','In about 5 billion years, our Sun will become a red giant.'],['红巨星最后会吹走外面的气，变成一颗白矮星。','In the end, a red giant blows off its outside and becomes a white dwarf.']],
+ finds:[['starlife','小恒星 → 红巨星 → 白矮星，这是太阳的一生。','Star, then red giant, then white dwarf. That’s the Sun’s life story.'],['nebula','它吹走的气会变成五颜六色的星云。','The gas it blows away becomes a colorful nebula.'],['sunbig','变成红巨星的太阳，会大到吞掉水星和金星！','As a red giant, the Sun will grow big enough to swallow Mercury and Venus!']]},
+bluestar:{zh:'蓝巨星',en:'Blue giant',en2:'a blue giant',km:55000000,c:'#9cc0ff',fam:['又大又热的蓝色恒星','A big, very hot blue star'],base:'sun',col:['蓝色','blue'],draw:['涂成亮亮的蓝白色','Color it bright blue-white'],al:['蓝巨星','蓝色恒星','blue giant','blue star','rigel'],
+ facts:[['蓝色的恒星是最热的星星，红色的最凉。','Blue stars are the hottest stars. Red ones are the coolest.'],['参宿七是一颗蓝巨星，比太阳亮几万倍！','Rigel is a blue giant, tens of thousands of times brighter than the Sun!'],['你可以在猎户座的脚上找到参宿七。','You can find Rigel in Orion’s foot.'],['蓝巨星烧得很快，活的时间比太阳短很多。','Blue giants burn fast and live much shorter lives than the Sun.']],
+ finds:[['hot','蓝巨星表面比太阳热两倍多！','A blue giant’s surface is more than twice as hot as the Sun’s!'],['stars','猎户座里既有蓝色的参宿七，也有红色的参宿四。','Orion has blue Rigel and red Betelgeuse.'],['boom','以后它可能会变成一颗超新星爆炸。','One day it may explode as a supernova.']]},
+redsuper:{zh:'红超巨星',en:'Red supergiant',en2:'a red supergiant',km:532000000,c:'#ff5a3a',fam:['宇宙里最大的恒星','The biggest stars of all'],base:'sun',cmp:['参宿四的直径大约是太阳的760倍！','Betelgeuse is about 760 times wider than the Sun!'],col:['深红色','deep red'],draw:['画一个超级超级大的红球','Draw a super-duper big red ball'],al:['红超巨星','参宿四','red supergiant','betelgeuse'],
+ facts:[['红超巨星是宇宙里最大的恒星！','Red supergiants are the biggest stars in the universe!'],['参宿四是一颗红超巨星，在猎户座的肩膀上。','Betelgeuse is a red supergiant on Orion’s shoulder.'],['如果把参宿四放在太阳的位置，它会一直大到火星外面！','If Betelgeuse took the Sun’s place, it would reach past Mars!'],['总有一天，参宿四会变成超新星，炸开发出好亮的光。','One day Betelgeuse will explode as a supernova and shine super bright.']],
+ finds:[['boom','红超巨星最后会变成一次超新星大爆炸！','A red supergiant ends in a giant supernova explosion!'],['blackhole','爆炸以后，可能会留下中子星或者黑洞。','After it explodes, it may leave a neutron star or a black hole.'],['sunbig','它里面能装下几亿个太阳！','Hundreds of millions of Suns could fit inside it!']]}
+});
+const MOONS=['phobos','io','europa','ganymede','callisto','titan','enceladus','triton','charon'];
+const STARS=['neutron','whitedwarf','reddwarf','bluestar','redgiant','redsuper'];
+const HOSTS={earth:['moon'],mars:['phobos'],jupiter:['io','europa','ganymede','callisto'],saturn:['titan','enceladus'],neptune:['triton'],pluto:['charon']};
+const SLINE=['neutron','whitedwarf','reddwarf','sun','bluestar','redgiant','redsuper'];
+const ALL=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto',...MOONS,...STARS];
+const grp=id=>MOONS.includes(id)?'moons':STARS.includes(id)?'stars':'sol';
 for(const k in B)if(!B[k].en2)B[k].en2=B[k].en;
 const ORDER=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto'];
 const PL=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
@@ -374,7 +446,11 @@ const TOP=[
  {id:'rocket',zh:'火箭',en:'Rockets',f:[['火箭向下喷火，就能往上飞。','A rocket pushes fire down so it can go up.'],['发射前要倒数：三、二、一，发射！','Before launch we count down: three, two, one, blast off!'],['中国的长征火箭把航天员送上太空。','China’s Long March rockets carry astronauts into space.']]},
  {id:'station',zh:'空间站',en:'Space station',f:[['空间站是太空里的房子，宇航员住在里面做实验。','A space station is a home in space where astronauts live and do experiments.'],['国际空间站大约90分钟就绕地球一圈。','The International Space Station goes around Earth about every 90 minutes.'],['中国有自己的天宫空间站。','China has its own space station called Tiangong.']]},
  {id:'gravity',zh:'重力',en:'Gravity',f:[['重力会把东西往下拉，所以苹果会掉到地上。','Gravity pulls things down. That’s why apples fall to the ground.'],['月亮上的重力很小，你能跳得比在地球上高六倍！','Gravity on the Moon is weak. You could jump six times higher than on Earth!']]},
- {id:'daynight',zh:'白天和黑夜',en:'Day and night',f:[['地球一直在转圈圈。','Earth is always spinning.'],['对着太阳的一边是白天，背着太阳的一边是黑夜。','The side facing the Sun has day. The other side has night.'],['你睡觉的时候，地球另一边的小朋友正在玩呢！','When you are sleeping, kids on the other side of Earth are playing!']]}
+ {id:'daynight',zh:'白天和黑夜',en:'Day and night',f:[['地球一直在转圈圈。','Earth is always spinning.'],['对着太阳的一边是白天，背着太阳的一边是黑夜。','The side facing the Sun has day. The other side has night.'],['你睡觉的时候，地球另一边的小朋友正在玩呢！','When you are sleeping, kids on the other side of Earth are playing!']]},
+ {id:'nebula',zh:'星云',en:'Nebulas',f:[['星云是太空里五颜六色的大云朵，由气体和尘埃组成。','A nebula is a giant colorful cloud of gas and dust in space.'],['新的星星就是在星云里出生的，星云是星星的育婴室。','New stars are born inside nebulas. They are star nurseries.'],['有的星云是老恒星吹出来的气泡。','Some nebulas are bubbles blown out by old stars.']]},
+ {id:'starlife',zh:'恒星的一生',en:'A star’s life',f:[['星星也会长大和变老，就像人一样。','Stars grow up and get old, just like people.'],['像太阳这样的星星：先发光好久，然后鼓成红巨星，最后变成白矮星。','A star like the Sun shines a long time, puffs up into a red giant, then becomes a white dwarf.'],['特别大的星星会变成红超巨星，然后“砰”地爆炸成超新星！','A really big star becomes a red supergiant, then goes BOOM as a supernova!']]},
+ {id:'boom',zh:'超新星',en:'Supernovas',f:[['超新星是一颗大恒星在生命最后的大爆炸。','A supernova is a big star’s giant explosion at the end of its life.'],['超新星特别亮，能比整个星系还亮！','A supernova can shine brighter than a whole galaxy!'],['你血液里的铁，很久以前就是在星星里做出来的。你也是星星做的哦！','The iron in your blood was made inside stars long ago. You are made of star stuff!']]},
+ {id:'lightyear',zh:'光年',en:'Light years',f:[['光是世界上跑得最快的东西，一秒钟能绕地球七圈半。','Light is the fastest thing there is. It can go around Earth seven and a half times in one second.'],['光跑一年的路，叫一光年。光年是量距离的尺子，不是时间。','The distance light travels in a year is called a light year. It measures distance, not time.'],['最近的恒星比邻星，离我们4.2光年。','The closest star, Proxima Centauri, is 4.2 light years away.']]}
 ];
 
 const TRAITS=[['saturn','哪个星球有漂亮的光环？','Which planet has beautiful rings?'],['mars','哪个是红色星球？','Which one is the Red Planet?'],['earth','哪个是我们的家？','Which one is our home?'],['jupiter','哪个星球有大红斑？','Which planet has the Great Red Spot?'],['uranus','哪个星球躺着转圈？','Which planet spins on its side?'],['venus','哪个是最热的行星？','Which is the hottest planet?'],['mercury','哪个行星离太阳最近？','Which planet is closest to the Sun?'],['neptune','哪个行星离太阳最远？','Which planet is farthest from the Sun?'],['pluto','哪个是身上有爱心的矮行星？','Which dwarf planet has a heart on it?'],['sun','哪个是会发光的恒星？','Which one is a shining star?'],['moon','宇航员在哪里留下了脚印？','Where did astronauts leave footprints?'],['jupiter','哪个是最大的行星？','Which is the biggest planet?']];
@@ -400,7 +476,7 @@ const SFX={tap:()=>tone(660,0.08,'triangle',0,0.1),ding:()=>{tone(880,0.15);tone
  go:()=>{const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(800,t+1.3);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.15);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.5)}};
 
 /* ---------- icons & art ---------- */
-const ICP={map:'<circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-20 12 12)"/>',brush:'<path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 0-3.5 1.6-3.5 3.6V20h3.9c2 0 3.6-1.5 3.6-3.5"/>',play:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="14" r=".6"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',medal:'<circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6"/><path d="M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',left:'<path d="M15 4.5L7.5 12l7.5 7.5"/>',right:'<path d="M9 4.5l7.5 7.5L9 19.5"/>',undo:'<path d="M9 5L4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-2"/>',eraser:'<path d="M15.5 4l5 5L11 18.5H6L3.5 16z"/><path d="M10 9.5l5 5M6 18.5h14"/>',bucket:'<path d="M4 11l7-7 7 7-7 7z"/><path d="M4 11h14"/><path d="M20 14.5s2 2.4 2 3.8a2 2 0 0 1-4 0c0-1.4 2-3.8 2-3.8z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',eye:'<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',rocket:'<path d="M12 2.5c3 2 4.8 5.6 4.8 9.6L15 16H9l-1.8-3.9C7.2 8.1 9 4.5 12 2.5z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9 16l-2.5 3.5M15 16l2.5 3.5M12 17v4"/>'};
+const ICP={map:'<circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-20 12 12)"/>',brush:'<path d="M14.5 4.5l5 5-8 8-5-5z"/><path d="M6.5 12.5c-2 0-3.5 1.6-3.5 3.6V20h3.9c2 0 3.6-1.5 3.6-3.5"/>',play:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="14" r=".6"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',medal:'<circle cx="12" cy="15" r="6"/><path d="M8 3l4 6 4-6"/><path d="M12 12.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/>',speaker:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',left:'<path d="M15 4.5L7.5 12l7.5 7.5"/>',right:'<path d="M9 4.5l7.5 7.5L9 19.5"/>',undo:'<path d="M9 5L4 10l5 5"/><path d="M4 10h10a6 6 0 0 1 0 12h-2"/>',eraser:'<path d="M15.5 4l5 5L11 18.5H6L3.5 16z"/><path d="M10 9.5l5 5M6 18.5h14"/>',bucket:'<path d="M4 11l7-7 7 7-7 7z"/><path d="M4 11h14"/><path d="M20 14.5s2 2.4 2 3.8a2 2 0 0 1-4 0c0-1.4 2-3.8 2-3.8z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',eye:'<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',tv:'<rect x="2.5" y="5" width="19" height="13" rx="3"/><path d="M10 9l5 2.5-5 2.5z"/><path d="M8 21h8"/>',rocket:'<path d="M12 2.5c3 2 4.8 5.6 4.8 9.6L15 16H9l-1.8-3.9C7.2 8.1 9 4.5 12 2.5z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M9 16l-2.5 3.5M15 16l2.5 3.5M12 17v4"/>'};
 function ic(n,cls=''){if(n==='starf')return`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.3l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.1l-5.9 3.2 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>`;return`<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]||''}</svg>`}
 
 const rays=(cx,cy,r0,r1,col,n=12)=>{let s='';for(let i=0;i<n;i++){const a=i*2*Math.PI/n,p=(ang,r)=>`${(cx+Math.cos(ang)*r).toFixed(1)},${(cy+Math.sin(ang)*r).toFixed(1)}`;s+=`<polygon points="${p(a-0.15,r0)} ${p(a,r1)} ${p(a+0.15,r0)}" fill="${col}"/>`}return s};
@@ -433,6 +509,18 @@ blackhole:'<path d="M6 62a54 16 0 0 1 108 0" fill="none" stroke="#ff9f43" stroke
 station:'<g fill="#3d5afe"><rect x="6" y="38" width="30" height="44"/><rect x="84" y="38" width="30" height="44"/></g><g stroke="#8fa2ff" stroke-width="2"><path d="M6 52h30M6 68h30M21 38v44M84 52h30M84 68h30M99 38v44"/></g><rect x="36" y="56" width="48" height="8" fill="#c7c9d6"/><rect x="46" y="44" width="28" height="32" rx="7" fill="#e9e9ef"/><circle cx="60" cy="60" r="5" fill="#8fd3ff"/>',
 gravity:'<path d="M60 46c-16-10-38 0-36 24 2 22 18 36 36 30 18 6 34-8 36-30 2-24-20-34-36-24z" fill="#e53935"/><path d="M60 46c0-10 4-17 10-21" stroke="#6d4c41" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 32c8-8 19-6 21-2-6 6-15 6-21 2z" fill="#66bb6a"/><path d="M104 16v28m-8-8 8 8 8-8" stroke="#8fd3ff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 daynight:'<circle cx="18" cy="22" r="12" fill="#ffc93c"/><circle cx="66" cy="64" r="44" fill="#2f7fd6"/><path d="M30 50c10-8 22-4 24 6s-8 16-16 14-14-12-8-20z" fill="#4caf50"/><path d="M66 20a44 44 0 0 1 0 88z" fill="#0b1440" opacity=".82"/><circle cx="92" cy="48" r="2.5" fill="#fff"/><circle cx="84" cy="84" r="2" fill="#fff"/>'
+,
+potato:'<path d="M22 58c-4-22 14-38 36-38 22-2 46 8 46 30 2 24-14 46-42 48-26 2-36-16-40-40z" fill="#7a6a5c"/><circle cx="44" cy="48" r="13" fill="#5e5146"/><circle cx="46" cy="46" r="10" fill="#6c5e52"/><circle cx="78" cy="78" r="7" fill="#5e5146"/><circle cx="84" cy="44" r="5" fill="#5e5146"/>',
+geyser:'<path d="M8 108q52-26 104 0z" fill="#e6f0f7"/><g fill="#bfe6ff" opacity=".9"><path d="M38 96c-6-30 2-58 8-80 6 22 12 50 6 80z"/><path d="M68 96c-4-24 4-46 10-64 4 18 10 40 4 64z"/></g><g fill="#fff"><circle cx="46" cy="16" r="6"/><circle cx="36" cy="30" r="4"/><circle cx="80" cy="30" r="5"/><circle cx="88" cy="44" r="3"/></g>',
+lake:'<rect x="6" y="10" width="108" height="100" rx="24" fill="#e09a3c"/><path d="M26 64c8-18 34-22 50-14s30 6 30 20-20 26-44 24-44-12-36-30z" fill="#3a2a1e"/><path d="M40 68q14-8 28 0M56 82q12-6 24 0" stroke="#7a5a3a" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fff3d0" opacity=".8"><circle cx="30" cy="28" r="9"/><circle cx="44" cy="24" r="12"/><circle cx="58" cy="28" r="8"/></g>',
+beam:'<path d="M60 60L4 2h36z" fill="#bfe6ff" opacity=".55"/><path d="M60 60l56 58H80z" fill="#bfe6ff" opacity=".55"/><circle cx="60" cy="60" r="26" fill="#9ab8ff" opacity=".4"/><circle cx="60" cy="60" r="14" fill="#fff"/>',
+spoon:'<ellipse cx="44" cy="48" rx="26" ry="20" fill="#d5d9e6"/><ellipse cx="44" cy="46" rx="18" ry="12" fill="#bcd3ff"/><circle cx="44" cy="46" r="7" fill="#fff"/><path d="M64 60l40 40" stroke="#d5d9e6" stroke-width="10" stroke-linecap="round"/><path d="M70 104h40v8H70z" fill="#8d7b6a"/><path d="M76 104l14-22 14 22z" fill="#a08c78"/>',
+boom:rays(60,60,16,56,'#ff9f43',16)+rays(60,60,12,40,'#ffd34d',10)+'<circle cx="60" cy="60" r="16" fill="#fff"/>',
+dance:'<ellipse cx="60" cy="60" rx="50" ry="20" fill="none" stroke="#8fd3ff" stroke-width="4" stroke-dasharray="6 8"/><circle cx="32" cy="60" r="24" fill="#d3b791"/><path d="M32 76c-12-8-14-16-10-21 3-4 8-2 10 2 2-4 7-6 10-2 4 5 2 13-10 21z" fill="#fbf3e8"/><circle cx="92" cy="60" r="14" fill="#a39d95"/><path d="M82 52a14 14 0 0 1 20 0q-10 4-20 0z" fill="#8a3b28"/>',
+nebula:'<g opacity=".85"><ellipse cx="46" cy="54" rx="40" ry="28" fill="#ff7ac8"/><ellipse cx="74" cy="66" rx="38" ry="30" fill="#7a8cff"/><ellipse cx="60" cy="48" rx="26" ry="18" fill="#ffb86b"/></g><g fill="#fff"><circle cx="40" cy="50" r="4"/><circle cx="72" cy="70" r="3"/><circle cx="62" cy="44" r="5"/><circle cx="90" cy="54" r="2.5"/><circle cx="28" cy="72" r="2.5"/></g>',
+starlife:'<circle cx="18" cy="64" r="11" fill="#ffc93c"/><path d="M33 64h8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M38 59l5 5-5 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="66" cy="64" r="20" fill="#ff7a3a"/><path d="M90 64h8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M95 59l5 5-5 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="110" cy="64" r="6" fill="#e8f0ff"/>',
+lightyear:'<circle cx="16" cy="60" r="12" fill="#ffc93c"/><path d="M30 60h72" stroke="#fff4b8" stroke-width="7" stroke-linecap="round"/><path d="M92 48l14 12-14 12" stroke="#fff4b8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="86" width="100" height="16" rx="4" fill="#ffd34d"/><path d="M22 86v8M34 86v5M46 86v8M58 86v5M70 86v8M82 86v5M94 86v8" stroke="#6b4a00" stroke-width="3"/>',
+lion:'<g fill="#e08a2a">'+[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2;return`<circle cx="${(60+Math.cos(a)*36).toFixed(1)}" cy="${(62+Math.sin(a)*36).toFixed(1)}" r="16"/>`}).join('')+'</g><circle cx="60" cy="62" r="34" fill="#c46a1e"/><circle cx="60" cy="64" r="28" fill="#f2c26b"/><circle cx="49" cy="58" r="4" fill="#3a2410"/><circle cx="71" cy="58" r="4" fill="#3a2410"/><path d="M55 70h10l-5 6z" fill="#3a2410"/><path d="M60 76q-6 7-12 3M60 76q6 7 12 3" stroke="#3a2410" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
 };
 const art=n=>n==='astro'?astro():`<svg viewBox="0 0 120 120" aria-hidden="true">${ART[n]||''}</svg>`;
 
@@ -506,17 +594,33 @@ const TEX={
  saturn:(p,lat)=>mix(C.sA,C.sB,0.5+0.5*Math.sin(lat*10+fbm(p,3,3,18)*0.9)),
  uranus:(p,lat)=>mix(C.uA,C.uB,0.5+0.3*Math.sin(lat*5)+fbm(p,3,3,19)*0.15-0.07),
  neptune:(p,lat,lon)=>{let c=mix(C.nA,C.nB,0.5+0.5*Math.sin(lat*6+fbm(p,3,4,20)*2.4));if(Math.abs(lat-0.45)<0.05&&fbm(p,6,3,21)>0.5)c=mix(c,[255,255,255],0.75);const dx=ad(lon,2.5)*Math.cos(lat)/0.22,dy=(lat+0.35)/0.09,d=dx*dx+dy*dy;if(d<1)c=mul(c,0.45+0.4*d);return c},
- pluto:(p,lat,lon)=>{let c=mix(C.pA,C.pB,fbm(p,3,4,22)*1.4-0.2);if(lat<0.05&&lat>-0.55)c=mix(c,C.pD,0.7*sm(0.48,0.54,fbm(p,2,3,23)));const x=ad(lon,0.6)/0.4,y=(lat-0.05)/0.4,q=x*x+y*y-1;if(q*q*q-x*x*y*y*y<=0)c=mix(c,C.pH,0.85);return c}
+ pluto:(p,lat,lon)=>{let c=mix(C.pA,C.pB,fbm(p,3,4,22)*1.4-0.2);if(lat<0.05&&lat>-0.55)c=mix(c,C.pD,0.7*sm(0.48,0.54,fbm(p,2,3,23)));const x=ad(lon,0.6)/0.4,y=(lat-0.05)/0.4,q=x*x+y*y-1;if(q*q*q-x*x*y*y*y<=0)c=mix(c,C.pH,0.85);return c},
+ phobos:p=>crater(mix(hex('#5a4c42'),hex('#8e7e70'),fbm(p,3,4,30)*1.4-0.2),p,CM),
+ io:p=>{let c=mix(hex('#e0c03a'),hex('#f6ee9c'),fbm(p,3,4,31)*1.5-0.25);c=mix(c,hex('#d9782b'),sm(0.56,0.66,fbm(p,4,3,32))*0.8);const v=fbm(p,7,3,33);if(v>0.64)c=mix(c,hex('#2e2016'),sm(0.64,0.7,v));if(v>0.6&&v<0.64)c=mix(c,hex('#c8502a'),0.6);return c},
+ europa:p=>{let c=mix(hex('#cdb89a'),hex('#f1ebe0'),fbm(p,2.5,4,34)*1.5-0.2);const a=Math.abs(fbm(p,3,4,35)-0.5),b=Math.abs(fbm(p,6,3,36)-0.5);if(a<0.014)c=mix(c,hex('#8a5534'),0.85);else if(b<0.012)c=mix(c,hex('#a56a44'),0.6);return c},
+ ganymede:p=>crater(mix(hex('#5c5246'),hex('#b9ae9c'),sm(0.46,0.54,fbm(p,2,4,37))*0.9+fbm(p,9,2,38)*0.2),p,CL),
+ callisto:p=>{let c=mix(hex('#3e352c'),hex('#6a5d4e'),fbm(p,4,4,39));const v=vn(p[0]*40+9,p[1]*40+9,p[2]*40+9);if(v>0.84)c=mix(c,hex('#efe8dc'),sm(0.84,0.95,v));return crater(c,p,CM)},
+ titan:(p,lat)=>{let c=mix(hex('#c9761f'),hex('#f2b24c'),0.5+0.25*Math.sin(lat*4)+fbm(p,2,4,40)*0.4-0.2);if(fbm(p,3,4,41)>0.62)c=mix(c,hex('#7a4310'),0.45);return c},
+ enceladus:(p,lat)=>{let c=mix(hex('#d8e6ee'),hex('#ffffff'),fbm(p,4,4,42));if(lat<-0.85){const s=Math.sin(p[0]*26+fbm(p,4,2,43)*4);if(s>0.82)c=mix(c,hex('#4f9ccf'),0.8)}return crater(c,p,lat>0.2?CL:[])},
+ triton:(p,lat)=>{let c=mix(hex('#b9a48c'),hex('#e2cdb8'),fbm(p,5,3,44));const cap=sm(-0.1,0.25,-lat+fbm(p,3,3,45)*0.3-0.15);c=mix(c,hex('#f1d3c8'),cap);if(cap>0.5&&fbm(p,9,2,46)>0.66)c=mix(c,hex('#5a4038'),0.6);return c},
+ charon:(p,lat)=>{let c=crater(mix(hex('#8c8780'),hex('#c2bdb5'),fbm(p,3,4,47)*1.4-0.2),p,CL);c=mix(c,hex('#7a3424'),sm(1.0,1.25,lat+fbm(p,4,2,48)*0.25));return c},
+ neutron:p=>mix(hex('#8fb0ff'),hex('#ffffff'),fbm(p,6,3,50)*1.2),
+ whitedwarf:p=>mix(hex('#c8daff'),hex('#ffffff'),fbm(p,5,3,51)*1.2),
+ reddwarf:p=>mix(hex('#c42d16'),hex('#ff8a4a'),fbm(p,5,4,52)*1.3-0.1),
+ redgiant:p=>mix(hex('#c8401a'),hex('#ffb060'),fbm(p,2.2,4,53)*1.5-0.2),
+ bluestar:p=>mix(hex('#6f9cff'),hex('#eef4ff'),fbm(p,4,4,54)*1.4-0.1),
+ redsuper:p=>{const n=fbm(p,1.6,4,55);return mix(hex('#8e180a'),hex('#ff7a30'),n*1.6-0.3)}
 };
 function tex(id,hi){const key=id+(hi?'h':'');if(TEXC[key])return TEXC[key];const TW=hi?512:256,TH=TW/2,d=new Uint8ClampedArray(TW*TH*3),f=TEX[id];for(let j=0;j<TH;j++){const lat=(0.5-(j+0.5)/TH)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);for(let i=0;i<TW;i++){const lon=(i+0.5)/TW*2*Math.PI,c=f([cl*Math.cos(lon),sl,cl*Math.sin(lon)],lat,lon),k=(j*TW+i)*3;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2]}}return TEXC[key]={d,TW,TH}}
-const FXY={saturn:[2.3,1.18],uranus:[1.2,1.5],sun:[1.25,1.25]};
+const GLOW={sun:'255,190,60',neutron:'170,200,255',whitedwarf:'210,230,255',reddwarf:'255,110,60',redgiant:'255,130,60',bluestar:'150,190,255',redsuper:'255,80,40'};
+const FXY={saturn:[2.3,1.18],uranus:[1.2,1.5],sun:[1.25,1.25],neutron:[1.9,1.9],whitedwarf:[1.3,1.3],reddwarf:[1.25,1.25],redgiant:[1.22,1.22],bluestar:[1.28,1.28],redsuper:[1.2,1.2]};
 const fxy=id=>FXY[id]||[1.06,1.06];
-const ATM={earth:'120,180,255',venus:'255,230,170',neptune:'120,160,255',uranus:'190,245,245'};
+const ATM={titan:'255,170,60',earth:'120,180,255',venus:'255,230,170',neptune:'120,160,255',uranus:'190,245,245'};
 function makeGlobe(cv,id){
  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,[fx,fy]=fxy(id);
  const r=Math.max(4,Math.floor(Math.min(W/(2*fx),H/(2*fy)))),D=2*r,cx=W/2,cy=H/2,T=tex(id,D>260),t=T.d,TW=T.TW,TH=T.TH;
  const gc=document.createElement('canvas');gc.width=gc.height=D;const g=gc.getContext('2d'),im=g.createImageData(D,D),d=im.data;
- const sun=id==='sun',side=id==='uranus',Lx=-0.55,Ly=-0.42,Lz=0.72,ln=Math.hypot(Lx,Ly,Lz);
+ const sun=!!GLOW[id],side=id==='uranus',Lx=-0.55,Ly=-0.42,Lz=0.72,ln=Math.hypot(Lx,Ly,Lz);
  const O=[],R=[],LB=[],SH=[];
  for(let y=0;y<D;y++)for(let x=0;x<D;x++){const nx=(x+0.5-r)/r,ny=(y+0.5-r)/r,q=nx*nx+ny*ny;if(q>1)continue;const nz=Math.sqrt(1-q);let lat,lon;
   if(side){lat=Math.asin(nx);lon=Math.atan2(-ny,nz)}else{lat=Math.asin(-ny);lon=Math.atan2(nx,nz)}
@@ -528,7 +632,7 @@ function makeGlobe(cv,id){
   ctx.scale(1,id==='saturn'?0.3:0.22);for(const[a,b,c]of bands){ctx.beginPath();ctx.arc(0,0,r*b,0,Math.PI*2);ctx.arc(0,0,r*a,0,Math.PI*2,true);ctx.fillStyle=c;ctx.fill()}ctx.restore()}
  const api={id,rot:0.6,draw(){const rot=api.rot;for(let i=0;i<n;i++){let u=Math.floor((LBa[i]+rot)*k2)%TW;if(u<0)u+=TW;const ti=(Ra[i]*TW+u)*3,o=Oa[i],s=SHa[i];d[o]=t[ti]*s;d[o+1]=t[ti+1]*s;d[o+2]=t[ti+2]*s}
   g.putImageData(im,0,0);ctx.clearRect(0,0,W,H);
-  if(sun){const gr=ctx.createRadialGradient(cx,cy,r*0.85,cx,cy,r*1.25);gr.addColorStop(0,'rgba(255,190,60,.75)');gr.addColorStop(1,'rgba(255,140,30,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H)}
+  if(sun){const gc2=GLOW[id],gr=ctx.createRadialGradient(cx,cy,r*0.85,cx,cy,r*Math.min(fx,1.3));gr.addColorStop(0,`rgba(${gc2},.75)`);gr.addColorStop(1,`rgba(${gc2},0)`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);if(id==='neutron'){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot*1.5+0.5);for(const k of[1,-1]){const bg=ctx.createLinearGradient(0,0,0,k*r*fx);bg.addColorStop(0,'rgba(200,225,255,.9)');bg.addColorStop(1,'rgba(200,225,255,0)');ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(-r*0.35,0);ctx.lineTo(-r*0.9,k*r*fx);ctx.lineTo(r*0.9,k*r*fx);ctx.lineTo(r*0.35,0);ctx.fill()}ctx.restore()}}
   ring(false);ctx.drawImage(gc,cx-r,cy-r);
   if(ATM[id]){const gr=ctx.createRadialGradient(cx,cy,r*0.8,cx,cy,r*1.05);gr.addColorStop(0,`rgba(${ATM[id]},0)`);gr.addColorStop(0.9,`rgba(${ATM[id]},.38)`);gr.addColorStop(1,`rgba(${ATM[id]},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r*1.05,0,Math.PI*2);ctx.fill()}
   ring(true)}};
@@ -560,9 +664,9 @@ function mSay(){const[z,e]=MO.pages[MO.pg];say(z,e)}
 function mClose(i){const o=MO;$('#modal').hidden=true;MO=null;const b=(o.btns||[])[i];if(b&&b.fn)b.fn();if(o.onClose)o.onClose();if(MQ.length)setTimeout(()=>modal(MQ.shift()),300)}
 
 /* ---------- navigation ---------- */
-const SCR=['map','planet','draw','play','wiki','book','adv'];let scr='';
+const SCR=['map','planet','draw','play','wiki','book','adv','video','dance'];let scr='';
 function show(n){scr=n;for(const s of SCR)$('#s-'+s).classList.toggle('on',s===n);const tab=n==='planet'?'map':n;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab?'page':'false'));
- if(n!=='planet')stopGlobe();if(n==='map')requestAnimationFrame(buildMap);if(n==='draw')enterDraw();if(n==='play')playMenu();if(n==='wiki')renderWiki();if(n==='book')renderBook();if(n==='adv'&&window.ADV)window.ADV.render()}
+ if(n!=='planet')stopGlobe();if(n==='map')requestAnimationFrame(buildMap);if(n==='draw')enterDraw();if(n==='play')playMenu();if(n==='wiki')renderWiki();if(n==='book')renderBook();if(n==='adv'&&window.ADV)window.ADV.render();if(window.MORE)window.MORE.show(n)}
 
 /* ---------- solar system map ---------- */
 const MAPB=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','pluto'];
@@ -572,18 +676,26 @@ const dims=id=>S.fmap&&FA[id]?(id==='saturn'?[1.4,1.4]:[1.06,1.06]):fxy(id);
 function btnHTML(id,cx,cy,px,opt={}){const fa=S.fmap&&FA[id],[fx,fy]=dims(id),w=px*fx,h=px*fy,b=B[id];
  const lab=opt.lx!=null?`style="left:${opt.lx}px;top:${opt.ly}px"`:'';
  return`<button class="pb${fa?' fa':''}${id==='sun'?' sun':''}" data-id="${id}" style="left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px" aria-label="${b.zh} ${b.en}"><img src="${fa?fart(id):img(id,px)}" alt=""><span class="lab${opt.top?' top':''}" ${lab}>${b.zh}<small>${b.en}</small></span>${S.badges[id]?`<span class="gotm">${ic('starf')}</span>`:''}</button>`}
-function buildMap(){const sp=$('#space'),H=sp.clientHeight;if(!H)return;const s=MS=Math.max(0.5,Math.min(1.3,(H-110)/300)),y0=H*0.47,sunD=Math.min(H*0.92,560),scx=-sunD*0.2;
- let html='',orb='',x=scx+sunD/2+24+10*s;POS={sun:{x:scx,y:y0,px:sunD}};
+function buildMap(){const sp=$('#space'),H=sp.clientHeight;if(!H)return;const s=MS=Math.max(0.5,Math.min(1.3,(H-110)/300)),y0=H*0.47;
+ document.querySelectorAll('#mapv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.mapv)));$('#fmapBtn').hidden=S.mapv==='stars';
+ let html='',orb='',x;POS={};
+ if(S.mapv==='moons'){x=30;const hs={earth:96,mars:70,jupiter:150,saturn:120,neptune:96,pluto:62},ms={moon:50,phobos:36,io:52,europa:48,ganymede:66,callisto:62,titan:64,enceladus:38,triton:46,charon:42};
+  for(const h in HOSTS){const hp=hs[h]*s,[hfx]=dims(h),hw=hp*hfx,hcx=x+hw/2,hcy=y0+H*0.14;POS[h]={x:hcx,y:hcy,px:hp};html+=btnHTML(h,hcx,hcy,hp);x+=hw+14*s;
+   HOSTS[h].forEach((m,i)=>{const mp=ms[m]*s,mcx=x+mp/2+14*s,mcy=y0-H*(i%2?0.06:0.2);POS[m]={x:mcx,y:mcy,px:mp};html+=btnHTML(m,mcx,mcy,mp,{top:true});orb+=`<circle cx="${hcx.toFixed(1)}" cy="${hcy.toFixed(1)}" r="${Math.hypot(mcx-hcx,mcy-hcy).toFixed(1)}"/>`;x+=mp+40*s});x+=50*s}}
+ else if(S.mapv==='stars'){x=40;const ss={neutron:30,whitedwarf:40,reddwarf:64,sun:92,bluestar:150,redgiant:200,redsuper:290};
+  SLINE.forEach(id=>{const px=Math.min(ss[id]*s,H*0.74),[fx]=dims(id),w=px*fx,cx=x+w/2;POS[id]={x:cx,y:y0,px};html+=btnHTML(id,cx,y0,px,{ly:px*dims(id)[1]/2+px/2+4,lx:w/2});x+=w+20*s})}
+ else{const sunD=Math.min(H*0.92,560),scx=-sunD*0.2;x=scx+sunD/2+24+10*s;POS={sun:{x:scx,y:y0,px:sunD}};
  const[sfx,sfy]=dims('sun'),sw=sunD*sfx,sh=sunD*sfy,vis=(scx+sunD/2)/2;
  html+=btnHTML('sun',scx,y0,sunD,{lx:vis-(scx-sw/2),ly:sh/2+sunD*0.22});
  MAPB.forEach((id,i)=>{const px=SZ[id]*s,[fx]=dims(id),w=px*fx;x+=30+34*s+(id==='mars'?30*s:0);const cx=x+w/2,cy=y0+(i%2?1:-1)*H*0.07;POS[id]={x:cx,y:cy,px};html+=btnHTML(id,cx,cy,px);orb+=`<circle cx="${scx}" cy="${y0}" r="${(cx-scx).toFixed(1)}"/>`;x+=w});
- const e=POS.earth,mpx=SZ.moon*s;POS.moon={x:e.x+e.px*0.7,y:e.y-e.px*0.62,px:mpx};html+=btnHTML('moon',POS.moon.x,POS.moon.y,mpx,{top:true});
+ const e=POS.earth,mpx=SZ.moon*s;POS.moon={x:e.x+e.px*0.7,y:e.y-e.px*0.62,px:mpx};html+=btnHTML('moon',POS.moon.x,POS.moon.y,mpx,{top:true})}
  const tw=x+70,aw=70*s,ah=aw*1.24;
  const tr=$('#track');tr.style.width=tw+'px';
  tr.innerHTML=`<svg class="orbits" width="${tw}" height="${H}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="2" stroke-dasharray="3 9">${orb}</svg>`+html+`<div id="astro" class="astro" style="width:${aw}px;height:${ah}px">${astro()}</div>`;
- placeAstro(S.last||'earth');fmapLabel()}
+ placeAstro(POS[S.last]?S.last:Object.keys(POS)[0]);fmapLabel()}
+function goFly(id){if(!POS[id]){S.mapv=grp(id);save()}if(scr!=='map')show('map');else if(!POS[id])buildMap();setTimeout(()=>{if(!POS[id])buildMap();fly(id)},320)}
 function fmapLabel(){$('#fmapBtn').innerHTML=ic(S.fmap?'map':'brush')+(S.fmap?L('换成 3D 星球','Show 3D planets'):esc(L(`换成${S.name}画的星球`,`Show ${S.name}'s drawings`)))}
-function astroXY(id){const p=POS[id]||POS.earth,aw=70*MS,ah=aw*1.24;if(id==='sun')return[p.x+p.px/2+8,p.y-ah/2];const[,fy]=dims(id);return[p.x-aw/2,Math.max(4,p.y-p.px*fy/2-ah*0.95)]}
+function astroXY(id){const p=POS[id]||POS[Object.keys(POS)[0]],aw=70*MS,ah=aw*1.24;if(id==='sun'&&S.mapv==='sol')return[p.x+p.px/2+8,p.y-ah/2];const[,fy]=dims(id);return[p.x-aw/2,Math.max(4,p.y-p.px*fy/2-ah*0.95)]}
 function placeAstro(id){const a=$('#astro');if(!a)return;const[x,y]=astroXY(id);a.style.transform=`translate(${x}px,${y}px)`}
 function fly(id){if(busy||!POS[id])return;busy=true;ac();const sp=$('#space'),p=POS[id];sp.scrollTo({left:Math.max(0,p.x-sp.clientWidth/2),behavior:RM?'auto':'smooth'});
  countdown(()=>{const a=$('#astro');if(a){a.classList.add('fly','moving');void a.offsetWidth;placeAstro(id)}SFX.go();setTimeout(()=>{if(a)a.classList.remove('fly','moving');busy=false;openBody(id)},RM?250:1600)})}
@@ -593,7 +705,7 @@ function countdown(cb){const c=$('#count');say(S.lang==='en'?'':'三，二，一
 /* ---------- planet page ---------- */
 let cur='earth',fi=0,G=null,raf=0,lt=0,vel=0,drag=null;
 const SP=[[13,16],[88,24],[84,86]];
-const DOT={sun:30,mercury:8,venus:12,earth:12,moon:6,mars:10,jupiter:24,saturn:21,uranus:15,neptune:15,pluto:6};
+const DOT={phobos:5,io:8,europa:7,ganymede:11,callisto:10,titan:10,enceladus:5,triton:7,charon:6,neutron:5,whitedwarf:7,reddwarf:11,bluestar:22,redgiant:27,redsuper:34,sun:30,mercury:8,venus:12,earth:12,moon:6,mars:10,jupiter:24,saturn:21,uranus:15,neptune:15,pluto:6};
 function openBody(id){cur=id;fi=0;S.last=id;save();show('planet');renderBody();const b=B[id],f=b.facts[0];say(`欢迎来到${b.zh}！${f[0]}`,`Welcome to ${b.en2}! ${f[1]}`);requestAnimationFrame(startGlobe)}
 function renderFact(){const b=B[cur],f=b.facts[fi];$('#fact').innerHTML=tx(f[0],f[1]);$('#dots').innerHTML=b.facts.map((_,i)=>`<i class="${i<=fi?'on':''}"></i>`).join('');$('#prevF').disabled=fi===0;$('#nextF').disabled=fi===b.facts.length-1}
 function renderBody(){const b=B[cur],f=S.finds[cur]||[],nf=f.filter(Boolean).length;
@@ -601,15 +713,19 @@ function renderBody(){const b=B[cur],f=S.finds[cur]||[],nf=f.filter(Boolean).len
  $('#spots').innerHTML=b.finds.map((x,i)=>`<button class="spot ${f[i]?'done':''}" data-i="${i}" style="left:${SP[i][0]}%;top:${SP[i][1]}%" aria-label="discovery ${i+1}">${f[i]?ic('starf'):'?'}</button>`).join('');
  $('#lander').innerHTML=astro();
  $('#found').innerHTML=[0,1,2].map(i=>ic('starf',f[i]?'on':'')).join('')+`<span>${L(`找到 ${nf}/3 个发现`,`Found ${nf} of 3`)}${S.badges[cur]?' · '+L('已得徽章','Badge won'):''}</span>`;
- const me=cur==='moon'?'earth':cur,fam=['sun',...MAPB];
- let famT=b.ord>=1&&b.ord<=8&&cur!=='moon'?[`离太阳第${b.ord}近的行星`,`Planet number ${b.ord} from the Sun`]:cur==='sun'?['太阳系的中心','The center of the Solar System']:cur==='moon'?['一直绕着地球转','Always going around Earth']:['在海王星外面很远很远','Far, far beyond Neptune'];
- const base=cur==='earth'?'moon':'earth',r=b.km/B[base].km,fm=r>=2?Math.round(r):r.toFixed(1),bz=B[base];
- const cmpT=r>1.15?[`${b.zh}的直径是${bz.zh}的${fm}倍`,`${cap(b.en2)} is ${fm} times wider than ${bz.en2}`]:r<0.87?[`${b.zh}比${bz.zh}小`,`${cap(b.en2)} is smaller than ${bz.en2}`]:[`${b.zh}和${bz.zh}差不多大`,`${cap(b.en2)} is about as big as ${bz.en2}`];
+ const host=b.host,isStar=STARS.includes(cur);let me=cur==='moon'?'earth':cur,fam=['sun',...MAPB],dot=id=>DOT[id];
+ if(host){fam=[host,...HOSTS[host]];me=cur;dot=id=>id===host?26:Math.max(6,DOT[id]+4)}else if(isStar){fam=SLINE;dot=id=>id==='sun'?16:DOT[id]}
+ let famT=b.fam?b.fam:host?[`绕着${B[host].zh}转的卫星`,`A moon that goes around ${B[host].en2}`]:b.ord>=1&&b.ord<=8&&cur!=='moon'?[`离太阳第${b.ord}近的行星`,`Planet number ${b.ord} from the Sun`]:cur==='sun'?['太阳系的中心','The center of the Solar System']:cur==='moon'?['一直绕着地球转','Always going around Earth']:['在海王星外面很远很远','Far, far beyond Neptune'];
+ const base=b.base||(host?'moon':cur==='earth'?'moon':'earth'),r=b.km/B[base].km,fm=r>=2?Math.round(r):r.toFixed(1),bz=B[base];
+ const cmpT=b.cmp?b.cmp:r>1.15?[`${b.zh}的直径是${bz.zh}的${fm}倍`,`${cap(b.en2)} is ${fm} times wider than ${bz.en2}`]:r<0.87?[`${b.zh}比${bz.zh}小`,`${cap(b.en2)} is smaller than ${bz.en2}`]:[`${b.zh}和${bz.zh}差不多大`,`${cap(b.en2)} is about as big as ${bz.en2}`];
  const big=64,a=r>=1?big:Math.max(2,big*r),c2=r>=1?Math.max(2,big/r):big;
- $('#chips').innerHTML=`<button class="chip" data-say="${esc(famT[0])}|${esc(famT[1])}"><div class="fam">${fam.map(id=>`<i class="${id===me?'me':''}" style="width:${DOT[id]}px;height:${DOT[id]}px;background:${B[id].c}"></i>`).join('')}</div><p>${tx(famT[0],famT[1])}</p></button>`+
+ $('#chips').innerHTML=`<button class="chip" data-say="${esc(famT[0])}|${esc(famT[1])}"><div class="fam">${fam.map(id=>`<i class="${id===me?'me':''}" style="width:${dot(id)}px;height:${dot(id)}px;background:${B[id].c}"></i>`).join('')}</div><p>${tx(famT[0],famT[1])}</p></button>`+
  `<button class="chip" data-say="${esc(cmpT[0])}|${esc(cmpT[1])}"><div class="cmp"><span><i style="width:${a}px;height:${a}px;background:${b.c}"></i>${b.zh}</span><span><i style="width:${c2}px;height:${c2}px;background:${bz.c}"></i>${bz.zh}</span></div><p>${tx(cmpT[0],cmpT[1])}</p></button>`;
  const fn=FA[cur]||0;$('#fArt').innerHTML=fn?`<p>${tx(`{n}画的${b.zh}`,`{n}'s ${b.en}`)}</p><div class="frow">${Array.from({length:fn},(_,i)=>`<button data-fa="${i}" aria-label="drawing ${i+1}"><img src="${fart(cur,i)}" alt=""></button>`).join('')}</div>`:`<p>${tx(`{n}还没画过${b.zh}，去画一个吧！`,`{n} hasn't drawn ${b.en2} yet. Let's draw it!`)}</p><button class="round main" data-fa="draw" aria-label="draw">${ic('brush')}</button>`;
- const nx=ORDER[(ORDER.indexOf(cur)+1)%ORDER.length];$('#nextStop').innerHTML=`${ic('rocket')}${L('下一站：'+B[nx].zh,'Next: '+B[nx].en)}`;$('#nextStop').dataset.id=nx}
+ const RL=host?['moon',...MOONS].includes(cur)&&cur!=='moon'?MOONS:ORDER:isStar?STARS:ORDER,nx=RL[(RL.indexOf(cur)+1)%RL.length];
+ const kids=HOSTS[cur]||[],rel=host?[host]:isStar?(cur==='redgiant'?['sun','whitedwarf']:cur==='redsuper'?['neutron','blackhole']:cur==='whitedwarf'?['redgiant','sun']:cur==='neutron'?['redsuper']:cur==='bluestar'?['redsuper']:['sun']):cur==='sun'?['redgiant','whitedwarf']:kids.filter(k=>k!=='moon'||cur!=='earth').concat(cur==='earth'?['moon']:[]);
+ const relT=host?[`${b.zh}是${B[host].zh}的卫星`,`${b.en} is a moon of ${B[host].en2}`]:kids.length?[`${b.zh}的卫星`,`${b.en}'s moons`]:cur==='sun'?['太阳老了会变成什么？','What will the Sun become when it’s old?']:isStar?['它的星星亲戚','Its star relatives']:null;
+ const relIds=rel.filter(id=>B[id]);$('#rel').hidden=!relT||!relIds.length;if(relT)$('#rel').innerHTML=`<p>${tx(relT[0],relT[1])}</p><div class="frow">${relIds.map(id=>`<button data-go="${id}" aria-label="${B[id].zh} ${B[id].en}"><img src="${img(id,72)}" alt=""></button>`).join('')}</div>`;$('#nextStop').innerHTML=`${ic('rocket')}${L('下一站：'+B[nx].zh,'Next: '+B[nx].en)}`;$('#nextStop').dataset.id=nx}
 function startGlobe(){if(scr!=='planet')return;const cv=$('#globe'),st=$('#stage'),w=st.clientWidth;if(!w)return;const sz=Math.min(720,Math.round(w*DPR));cv.width=cv.height=sz;const rot=G&&G.id===cur?G.rot:0.6;G=makeGlobe(cv,cur);G.rot=rot;cancelAnimationFrame(raf);lt=0;raf=requestAnimationFrame(loop)}
 function loop(t){raf=requestAnimationFrame(loop);const dt=lt?Math.min(0.05,(t-lt)/1000):0;lt=t;if(!drag){G.rot-=(RM?0.05:0.32)*dt-vel;vel*=0.94}G.draw()}
 function stopGlobe(){cancelAnimationFrame(raf);raf=0}
@@ -680,12 +796,13 @@ function tapO(id,btn){const want=O.seq[O.k];
  else{O.miss++;btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');SFX.no();mood('pout');say('不对哦，再想一想！','Not that one. Think again!');if(O.miss>=2){const h=document.querySelector(`.pool [data-p="${want}"]`);if(h)h.classList.add('hint')}}}
 
 /* ---------- encyclopedia & badges ---------- */
-function renderWiki(){$('#wikiGrid').innerHTML=['sun','moon','pluto'].map(id=>`<button class="tile ${S.badges[id]?'done':''}" data-b="${id}"><span class="art"><img src="${img(id,120)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')+TOP.map(t=>`<button class="tile ${S.wiki[t.id]?'done':''}" data-t="${t.id}"><span class="art">${art(t.id)}</span>${t.zh}<small>${t.en}</small></button>`).join('')}
+function renderWiki(){const tile=id=>`<button class="tile ${S.badges[id]?'done':''}" data-b="${id}"><span class="art"><img src="${img(id,120)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`,gh=(z,e)=>`<h3 class="gh">${L(z,e)}</h3>`;
+ $('#wikiGrid').innerHTML=gh('卫星家族','Moons')+['moon',...MOONS].map(tile).join('')+gh('恒星家族','Stars')+SLINE.map(tile).join('')+gh('更多宇宙秘密','More space secrets')+tile('pluto')+TOP.map(t=>`<button class="tile ${S.wiki[t.id]?'done':''}" data-t="${t.id}"><span class="art">${art(t.id)}</span>${t.zh}<small>${t.en}</small></button>`).join('')}
 function openTopic(id){const t=TOP.find(x=>x.id===id);modal({art:art(t.id),title:L(t.zh,t.en),pages:t.f,onLast:()=>{if(!S.wiki[id]){S.wiki[id]=1;save();addStars(1);renderWiki()}}})}
-function renderBook(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,nb=ORDER.filter(id=>S.badges[id]).length;
+function renderBook(){const r=rank(),nx=RANKS.find(x=>x.min>S.stars),pct=nx?Math.round((S.stars-r.min)/(nx.min-r.min)*100):100,nb=ALL.filter(id=>S.badges[id]).length;
  $('#book').innerHTML=`<div class="rank">${astro('','grin')}<div><h2 class="sec">${esc(S.name)}</h2><p class="rk">${tx(r.zh,r.en)}</p><div class="pill" style="display:inline-flex">${ic('starf')}<b style="font-size:26px">${S.stars}</b></div>${nx?`<div class="bar"><i style="width:${pct}%"></i></div><p class="mute" style="margin:0">${tx(`再得 ${nx.min-S.stars} 颗星，就能成为${nx.zh}`,`${nx.min-S.stars} more stars to become a ${nx.en}`)}</p>`:''}</div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption>${L('长大要当宇航员！','Future astronaut!')}</figcaption></figure></div>
 <h2 class="sec">${esc(L(`${S.name} 的太空画`,`${S.name}'s space art`))}</h2><div class="gal fgal">${FART.map((f,i)=>`<button data-fx="${i}" class="${f.id?'cut':''}" aria-label="art ${i+1}"><img src="${f.src}" alt=""></button>`).join('')}</div>
-<h2 class="sec">${L('星球徽章','Planet badges')} <small>${nb}/${ORDER.length}</small></h2><div class="grid">${ORDER.map(id=>`<button class="tile badge ${S.badges[id]?'got':''}" data-b="${id}"><span class="art"><img src="${img(id,110)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')}</div>
+<h2 class="sec">${L('星球徽章','Planet badges')} <small>${nb}/${ALL.length}</small></h2><div class="grid">${ALL.map(id=>`<button class="tile badge ${S.badges[id]?'got':''}" data-b="${id}"><span class="art"><img src="${img(id,110)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small></button>`).join('')}</div>
 <h2 class="sec">${L('在游戏里画的','Drawn in the game')}</h2>${S.gallery.length?`<div class="gal">${S.gallery.map((g,i)=>`<button data-gi="${i}" aria-label="drawing ${i+1}"><img src="${esc(g.img)}" alt=""></button>`).join('')}</div>`:`<p class="mute">${tx('还没有画哦，去“画画”里画一个星球吧！','No drawings yet. Go to Draw and make a planet!')}</p>`}
 <details class="parent"><summary>${L('家长区','Grown-ups')}</summary>
 <label for="kidName">${L('小宇航员的名字','Astronaut name')}</label><input type="text" id="kidName" value="${esc(S.name)}" maxlength="20">
@@ -702,8 +819,8 @@ function refreshAstro(){$('#brandAstro').innerHTML=astro();$('#introAstro').inne
 let DI=null,SRr=null,listening=false;
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setL(v){listening=v;$('#mic').classList.toggle('on',v)}
-function matchBody(t){t=t.toLowerCase();for(const id of ORDER)if(B[id].al.some(a=>t.includes(a)))return id;return null}
-function heard(t,fin){$('#heard').textContent=t;if(!fin)return;const id=matchBody(t);if(id){if(DI&&listening)DI.stop().catch(()=>{});if(SRr&&listening)try{SRr.stop()}catch(e){}if(scr!=='map')show('map');setTimeout(()=>fly(id),200)}else say('我没听清楚，再说一次星球的名字吧。','I didn’t catch that. Say a planet name again.')}
+function matchBody(t){t=t.toLowerCase();for(const id of ALL)if(B[id].al.some(a=>t.includes(a)))return id;return null}
+function heard(t,fin){$('#heard').textContent=t;if(!fin)return;const id=matchBody(t);if(id){if(DI&&listening)DI.stop().catch(()=>{});if(SRr&&listening)try{SRr.stop()}catch(e){}goFly(id)}else say('我没听清楚，再说一次星球的名字吧。','I didn’t catch that. Say a planet name again.')}
 function micClick(){ac();if(DI){if(listening)DI.stop().catch(()=>{});else DI.start().catch(e=>{if(e&&e.code==='not_granted')$('#mic').hidden=true;toast(L('麦克风现在用不了','The microphone is not available'))});return}
  if(!SRC)return;if(listening){try{SRr.stop()}catch(e){}return}
  try{SRr=new SRC();SRr.lang=S.lang==='en'?'en-US':'zh-CN';SRr.interimResults=true;SRr.onresult=e=>{const r=e.results[e.results.length-1];heard(r[0].transcript,r.isFinal)};SRr.onstart=()=>setL(true);SRr.onend=()=>setL(false);
@@ -714,7 +831,7 @@ function applyLang(){document.querySelectorAll('[data-zh]').forEach(el=>el.textC
  const t=L(`${S.name}的太空探险`,`${S.name}'s space adventure`);$('#h1').textContent=t;$('#introT').textContent=t;
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===S.lang)));document.documentElement.lang=S.lang==='en'?'en':'zh-CN';hud();
  $('#snd').innerHTML=ic(S.sound?'speaker':'mute');
- if(scr==='planet')renderBody();else if(scr==='map')buildMap();else if(scr==='draw'){renderRef();renderTools()}else if(scr==='wiki')renderWiki();else if(scr==='book')renderBook();else if(scr==='adv'&&window.ADV)window.ADV.render();else if(scr==='play'){if(GM==='quiz')drawQ(false);else if(GM==='order')drawO()}}
+ if(scr==='planet')renderBody();else if(scr==='map')buildMap();else if(scr==='draw'){renderRef();renderTools()}else if(scr==='wiki')renderWiki();else if(scr==='book')renderBook();else if(scr==='adv'&&window.ADV)window.ADV.render();else if((scr==='video'||scr==='dance')&&window.MORE)window.MORE.show(scr);else if(scr==='play'){if(GM==='quiz')drawQ(false);else if(GM==='order')drawO();else if(window.MORE)window.MORE.redraw()}}
 
 /* ---------- events ---------- */
 function bind(){
@@ -741,7 +858,9 @@ function bind(){
  $('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const[z,en]=c.dataset.say.split('|');say(z,en)}});
  $('#toMap').addEventListener('click',()=>{SFX.tap();show('map')});
  $('#toDraw').addEventListener('click',()=>{SFX.tap();DRW.id=cur;DRW.step=1;show('draw');const t=stepText(cur,1);say(`我们来画${B[cur].zh}！${t[0]}`,`Let's draw ${B[cur].en2}! ${t[1]}`)});
- $('#nextStop').addEventListener('click',e=>{const id=e.currentTarget.dataset.id;show('map');setTimeout(()=>fly(id),150)});
+ $('#nextStop').addEventListener('click',e=>{goFly(e.currentTarget.dataset.id)});
+ $('#rel').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){SFX.tap();goFly(t.dataset.go)}});
+ $('#mapv').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(!t||busy)return;S.mapv=t.dataset.v;save();SFX.tap();buildMap();$('#space').scrollTo({left:0});const v={sol:['太阳系的行星','The planets'],moons:['各个星球的卫星','Moons of the planets'],stars:['恒星家族，从小排到大','The star family, small to big']}[S.mapv];say(v[0],v[1])});
  const cv=$('#globe');
  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX};vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener('pointermove',e=>{if(!drag||!G)return;const dx=e.clientX-drag.x;drag.x=e.clientX;const k=dx/cv.clientWidth*3.2;G.rot-=k;vel=-k*0.5});
@@ -755,8 +874,8 @@ function bind(){
    else if(b.dataset.a==='undo'){DRW.st.pop();redraw()}else if(b.dataset.a==='trace'){DRW.trace=!DRW.trace;renderRef()}
    else if(b.dataset.a==='clear'){if(DRW.st.length)modal({title:L('要全部擦掉吗？','Clear everything?'),zh:'擦掉了就找不回来了哦。',en:'It can’t come back after this.',btns:[{zh:'不要',en:'No'},{zh:'擦掉',en:'Clear',fn:()=>{DRW.st=[];redraw()}}]})}
    else if(b.dataset.a==='save')saveArt();renderTools()});
- $('#playMenu').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;SFX.tap();const m=b.dataset.start;if(m==='quiz')startQuiz();else startOrder(m)});
- $('#game').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){SFX.tap();const a=g.dataset.g;if(a==='back')playMenu();else if(a==='sayq'){const q=Q.qs[Q.i];say(q.zh,q.en)}else if(a==='sayo')say(OT[O.mode][0],OT[O.mode][1]);return}
+ $('#playMenu').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(!b)return;SFX.tap();const m=b.dataset.start;if(m==='quiz')startQuiz();else if(m==='memory'||m==='sky'){GM=m;showGame();window.MORE.game(m,$('#game'))}else startOrder(m)});
+ $('#game').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){SFX.tap();const a=g.dataset.g;if(a==='back')playMenu();else if(GM==='memory'||GM==='sky')window.MORE.gclick(a,g);else if(a==='sayq'){const q=Q.qs[Q.i];say(q.zh,q.en)}else if(a==='sayo')say(OT[O.mode][0],OT[O.mode][1]);return}
    const o=e.target.closest('[data-o]');if(o){answer(o.dataset.o,o);return}const p=e.target.closest('[data-p]');if(p&&!p.classList.contains('used'))tapO(p.dataset.p,p)});
  $('#wikiGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();if(b.dataset.b)openBody(b.dataset.b);else openTopic(b.dataset.t)});
  $('#book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -778,7 +897,7 @@ function bind(){
  (async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('dictation'):null;if(d){DI=d;d.onFinal(({text})=>heard(text,true));d.onPartial(({text})=>heard(text,false));d.onState(({state})=>setL(state==='listening'));$('#mic').hidden=false}}catch(e){}})();
 }
 
-window.FX={S,B,say,SFX,tone,save,addStars,confetti,modal,L,tx,ic,fart,FA,img,show,astro,nmS};
+window.FX={S,B,say,SFX,tone,save,addStars,confetti,modal,L,tx,ic,fart,FA,img,show,astro,nmS,ac,art,esc,shuffle,pick,toast,gtop,mood,ORDER,PL,ALL,goFly,get GM(){return GM},playMenu,RM};
 function start(data){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}
  if(data&&typeof data.stars==='number'){const{gallery,photo,...rest}=data;Object.assign(S,rest)}
  bind();refreshAstro();sky();applyLang();show('map');
@@ -788,5 +907,6 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
 <script src="adv.js"></script>
+<script src="more.js"></script>
 </body>
 </html>
