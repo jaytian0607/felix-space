@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Felix 太空探险</title>
 <meta name="claude:search" content="A bilingual Chinese and English solar system game for young children, played by tapping on a tablet. A little astronaut flies between the Sun, the planets, the Moon and Pluto, hears spoken facts, finds hidden discoveries, earns stars and badges, plays picture quizzes and line-up games, and copies step-by-step planet drawings on a finger-painting canvas. An adventure mode flies a rocket through a 3D star field dodging meteors and asteroid belts on the way to each world, then plays a short side-scrolling jump-and-run level there, with each world's gravity, clouds, rings, lava or wind, alien blobs to bounce on and knowledge boxes to bump. Map views also cover the big moons of other planets (Io, Europa, Titan and more) and a family of stars from neutron stars and white dwarfs to red giants and supergiants, each with its own facts. A dance party mode plays original upbeat music over planet backgrounds while the astronaut shows dance moves, with a freeze-dance game; there is also a vertical space-shooter game with a level for each world, a memory match game, a connect-the-stars constellation game and a page of short kids' space videos. The map can show the child's own hand-painted planets, and the astronaut wears the child's photo in its helmet. Night-sky look with spinning 3D planets, like a kids' space explorer or planet learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,7 +11,8 @@
 :root{color-scheme:dark;--bg:#0e0c2a;--card:#1d1a48;--card2:#2b2768;--line:#433d93;--ink:#fff;--mute:#c9c6f2;--acc:#ff6b5b;--sky:#8fd3ff;--sun:#ffd34d;--good:#57e39b;--f:"Baloo 2","ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,canvas{-webkit-touch-callout:none}
 body{background:var(--bg);color:var(--ink);font:18px/1.4 var(--f);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 header,main,nav{position:relative;z-index:1}
@@ -476,12 +477,31 @@ function vscore(v,l){const lo=l.toLowerCase(),n=vlang(v),nm=v.name;let s=0;if(n=
  if(lo==='zh-cn'&&/xiaoyi|xiaoxiao|yunxi|lili|tingting|yu-?shu|lilian|婷婷|莉莉/i.test(nm))s+=10;if(lo==='en-us'&&/\bana\b|ava|zoe|aria|jenny|samantha|allison|nicky|evan/i.test(nm))s+=8;if(lo==='en-us'&&/\bana\b|xiaoyi/i.test(nm))s+=6;return s}
 function vlist(l){return VO.map(v=>[v,vscore(v,l)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function voice(l){const k=l==='zh-CN'?'vzh':'ven',want=S[k];if(want){const v=VO.find(x=>x.name===want);if(v)return v}return vlist(l)[0]}
-function speak1(t,l,queue){if(!SY)return;try{if(!queue)SY.cancel();const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;const nat=v&&/premium|enhanced|natural|neural|google|高级|增强/i.test(v.name);u.rate=(l==='zh-CN'?0.95:0.92)*(S.vrate||1);u.pitch=nat?1.05:1.12;SY.speak(u)}catch(e){}}
-function say(zh,en,queue){if(!S.sound||!SY)return;try{if(!queue)SY.cancel();if(S.lang!=='en'&&zh)speak1(zh,'zh-CN',true);if(S.lang!=='zh'&&en)speak1(en,'en-US',true)}catch(e){}}
+function utter(t,l){const u=new SpeechSynthesisUtterance(nmS(t));u.lang=l;const v=voice(l);if(v)u.voice=v;const nat=v&&/premium|enhanced|natural|neural|google|高级|增强/i.test(v.name);u.rate=(l==='zh-CN'?0.95:0.92)*(S.vrate||1);u.pitch=nat?1.05:1.12;return u}
+function speak1(t,l,queue){if(!SY)return;try{if(!queue)SY.cancel();SY.speak(utter(t,l))}catch(e){}}
+/* Natural voice: every line the game says is pre-recorded with child-friendly neural voices (vox/).
+   Lines are split into sentences and each sentence is looked up by a hash; anything not recorded
+   (for example a custom name or a score) falls back to the iPad's own voice. */
+const VX={q:[],busy:false,src:null,buf:new Map(),pk:new Map(),gen:0},VEND='。！？!?…';
+function vseg(t){t=nmS(String(t)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();const out=[];let b='';for(let i=0;i<t.length;i++){const ch=t[i];b+=ch;if(VEND.includes(ch)){while(i+1<t.length&&VEND.includes(t[i+1]))b+=t[++i];out.push(b);b=''}else if(ch==='.'&&t[i+1]===' '){out.push(b);b=''}}out.push(b);return out.map(x=>x.trim()).filter(x=>x&&/[A-Za-z0-9一-鿿]/.test(x))}
+function vkey(l,p){let h=0x811c9dc5;const x=l+'|'+p;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return('0000000'+h.toString(16)).slice(-8)}
+const vrec=it=>S.vnat!==false&&window.VOX&&VOX.k[vkey(it.l,it.t)];
+async function vbytes(e){const url='vox/'+VOX.p[e[0]],off=e[1],len=e[2];let full=VX.pk.get(url);
+ if(!full){const r=await fetch(url,{headers:{Range:`bytes=${off}-${off+len-1}`}});if(r.status===206)return r.arrayBuffer();if(!r.ok)throw new Error('vox');full=r.arrayBuffer();VX.pk.set(url,full)}
+ return (await full).slice(off,off+len)}
+async function vclip(k){if(VX.buf.has(k))return VX.buf.get(k);const a=ac(),ab=await vbytes(VOX.k[k]);const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));VX.buf.set(k,buf);if(VX.buf.size>250)VX.buf.delete(VX.buf.keys().next().value);return buf}
+function vstop(){VX.gen++;VX.q=[];VX.busy=false;if(VX.src){try{VX.src.onended=null;VX.src.stop()}catch(e){}VX.src=null}try{SY&&SY.cancel()}catch(e){}}
+function vnext(){const g=VX.gen,it=VX.q.shift();if(!it){VX.busy=false;return}VX.busy=true;const a=ac();
+ if(!vrec(it)||!a||a.state!=='running'){vdev(it,g);return}
+ vclip(vkey(it.l,it.t)).then(buf=>{if(g!==VX.gen)return;const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=()=>{if(g===VX.gen){VX.src=null;vnext()}};VX.src=s;s.start()}).catch(()=>{if(g===VX.gen)vdev(it,g)})}
+function vdev(it,g){if(!SY){vnext();return}let t=it.t;while(VX.q.length&&VX.q[0].l===it.l&&!vrec(VX.q[0]))t+=' '+VX.q.shift().t;
+ let done=false,to=0;const fin=()=>{if(done||g!==VX.gen)return;done=true;clearTimeout(to);vnext()};
+ try{const u=utter(t,it.l==='zh'?'zh-CN':'en-US');u.onend=fin;u.onerror=fin;to=setTimeout(fin,2500+t.length*(it.l==='zh'?420:120));SY.speak(u)}catch(e){fin()}}
+function say(zh,en,queue){if(!S.sound)return;try{if(!queue)vstop();if(S.lang!=='en'&&zh)for(const t of vseg(zh))VX.q.push({l:'zh',t});if(S.lang!=='zh'&&en)for(const t of vseg(en))VX.q.push({l:'en',t});if(!VX.busy)vnext()}catch(e){}}
 
 /* ---------- sound effects ---------- */
 let AC=null;
-function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function ac(){if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
 function tone(f,d=0.15,type='sine',when=0,vol=0.16){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+0.05)}
 const SFX={tap:()=>tone(660,0.08,'triangle',0,0.1),ding:()=>{tone(880,0.15);tone(1320,0.3,'sine',0.1)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,0.35,'triangle',i*0.12)),no:()=>{tone(300,0.15,'square',0,0.05);tone(220,0.22,'square',0.15,0.05)},beep:()=>tone(520,0.12,'square',0,0.06),
  go:()=>{const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(800,t+1.3);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.06,t+0.15);g.gain.exponentialRampToValueAtTime(0.0001,t+1.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1.5)}};
@@ -824,11 +844,11 @@ ${S.photo?`<p><button class="btn" id="rmPhoto">${L('去掉照片','Remove photo'
 <label for="upArt">${L('上传孩子画的星球（放进画廊）','Upload drawings (adds to the gallery)')}</label><input type="file" id="upArt" accept="image/*" multiple>
 <p>${L('照片和画只保存在这台设备的浏览器里，不会上传到任何地方。','Photos and drawings stay in this device’s browser only.')}</p>
 <p><button class="btn" id="resetP">${L('重新开始（清空星星和徽章）','Start over (clear stars and badges)')}</button></p></details>`}
-function voiceUI(){if(!SY)return'';const opt=(l,k)=>{const vs=vlist(l),best=vs[0];return`<option value="">${esc(L('自动选最好的','Pick the best automatically'))}${best?' ('+esc(best.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${S[k]===v.name?'selected':''}>${esc(v.name)}${vscore(v,l)>=70?' ★':''}</option>`).join('')};
- return`<label for="vZh">${L('中文声音','Chinese voice')}</label><div class="vrow"><select id="vZh">${opt('zh-CN','vzh')}</select><button class="btn" data-vt="zh">${ic('speaker')}${L('试听','Try')}</button></div>
-<label for="vEn">${L('英文声音','English voice')}</label><div class="vrow"><select id="vEn">${opt('en-US','ven')}</select><button class="btn" data-vt="en">${ic('speaker')}${L('试听','Try')}</button></div>
-<label for="vRate">${L('说话速度','Speaking speed')}</label><div class="vrow"><select id="vRate">${[[0.85,'慢一点','Slower'],[1,'正常','Normal'],[1.12,'快一点','Faster']].map(([r,z,e])=>`<option value="${r}" ${(S.vrate||1)==r?'selected':''}>${L(z,e)}</option>`).join('')}</select></div>
-<p>${tx('想要更自然的声音：在 iPad 的“设置 → 辅助功能 → 朗读内容 → 声音”里，选“中文”和“English”，下载名字后面带“高级”或“增强”的声音（英文可以选 Ava 或 Zoe）。下载好以后回到这里，在上面的列表里选它，带 ★ 的是更自然的声音。','For a more natural voice: on the iPad go to Settings → Accessibility → Spoken Content → Voices, open Chinese and English, and download a voice marked Premium or Enhanced (for English, try Ava or Zoe). Then come back and pick it above. Voices marked ★ sound more natural.')}</p>`}
+function voiceUI(){const nat=`<label for="vNat">${L('声音','Voice')}</label><div class="vrow"><select id="vNat"><option value="1" ${S.vnat!==false?'selected':''}>${L('自然人声（推荐）','Natural voice (recommended)')}</option><option value="0" ${S.vnat===false?'selected':''}>${L('iPad 自带声音','iPad built-in voice')}</option></select><button class="btn" data-vt="nat">${ic('speaker')}${L('试听','Try')}</button></div>`;if(!SY)return nat;const opt=(l,k)=>{const vs=vlist(l),best=vs[0];return`<option value="">${esc(L('自动选最好的','Pick the best automatically'))}${best?' ('+esc(best.name)+')':''}</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${S[k]===v.name?'selected':''}>${esc(v.name)}${vscore(v,l)>=70?' ★':''}</option>`).join('')};
+ return nat+`<p>${tx('下面是 iPad 自带声音的设置：选了“iPad 自带声音”时使用，或者遇到没录好的句子（比如改了名字）时用来补位。','The settings below are for the iPad’s own voice: used when “iPad built-in voice” is chosen, or for the few lines that are not recorded (for example after changing the name).')}</p><label for="vZh">${L('中文声音（iPad）','Chinese voice (iPad)')}</label><div class="vrow"><select id="vZh">${opt('zh-CN','vzh')}</select><button class="btn" data-vt="zh">${ic('speaker')}${L('试听','Try')}</button></div>
+<label for="vEn">${L('英文声音（iPad）','English voice (iPad)')}</label><div class="vrow"><select id="vEn">${opt('en-US','ven')}</select><button class="btn" data-vt="en">${ic('speaker')}${L('试听','Try')}</button></div>
+<label for="vRate">${L('说话速度（iPad）','Speaking speed (iPad)')}</label><div class="vrow"><select id="vRate">${[[0.85,'慢一点','Slower'],[1,'正常','Normal'],[1.12,'快一点','Faster']].map(([r,z,e])=>`<option value="${r}" ${(S.vrate||1)==r?'selected':''}>${L(z,e)}</option>`).join('')}</select></div>
+<p>${tx('想让 iPad 自带声音也更自然：在 iPad 的“设置 → 辅助功能 → 朗读内容 → 声音”里，选“中文”和“English”，下载名字后面带“高级”或“增强”的声音（英文可以选 Ava 或 Zoe）。下载好以后回到这里，在上面的列表里选它，带 ★ 的是更自然的声音。','To make the iPad’s own voice more natural: on the iPad go to Settings → Accessibility → Spoken Content → Voices, open Chinese and English, and download a voice marked Premium or Enhanced (for English, try Ava or Zoe). Then come back and pick it above. Voices marked ★ sound more natural.')}</p>`}
 function readImg(file,max,square,cb){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height,sx=0,sy=0,sw=w,sh=h;if(square){const m=Math.min(w,h);sx=(w-m)/2;sy=Math.max(0,(h-m)/3);sw=sh=m;w=h=max}else{const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,w,h);cb(c.toDataURL('image/jpeg',0.82))};im.onerror=()=>toast(L('这张图片打不开','Could not open that image'));im.src=fr.result};fr.readAsDataURL(file)}
 function refreshAstro(){$('#brandAstro').innerHTML=astro();$('#introAstro').innerHTML=astro()}
 
@@ -858,7 +878,7 @@ function bind(){
  $('#artSize').innerHTML=`<svg viewBox="0 0 170 110">${PL.slice().sort((a,b)=>B[a].km-B[b].km).map((id,i)=>{const r=[4,5,7,7,11,11,16,18][i];return`<circle cx="${[8,22,38,56,78,104,132,156][i]}" cy="${88-r}" r="${r}" fill="${B[id].c}"/>`}).join('')}</svg>`;
  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{SFX.tap();show(b.dataset.go)}));
  document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.l;save();SFX.tap();applyLang();if(S.lang==='zh')say('好的，现在说中文。');if(S.lang==='en')say('','OK, English now.');if(S.lang==='both')say('好的，中文和英文一起说。','Chinese and English together.')}));
- $('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound&&SY)SY.cancel();applyLang();if(S.sound)SFX.ding()});
+ $('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();if(!S.sound)vstop();applyLang();if(S.sound)SFX.ding()});
  $('#goBtn').addEventListener('click',()=>{ac();$('#intro').hidden=true;SFX.win();say(`你好，{n}！我是小小宇航员。点一个星球，我们一起去探险吧！`,`Hi {n}! I'm your little astronaut. Tap a planet and let's explore together!`)});
  $('#track').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){SFX.tap();fly(b.dataset.id)}});
  $('#mic').addEventListener('click',micClick);
@@ -896,13 +916,14 @@ function bind(){
    const o=e.target.closest('[data-o]');if(o){answer(o.dataset.o,o);return}const p=e.target.closest('[data-p]');if(p&&!p.classList.contains('used'))tapO(p.dataset.p,p)});
  $('#wikiGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();if(b.dataset.b)openBody(b.dataset.b);else openTopic(b.dataset.t)});
  $('#book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-   if(t.dataset.vt){if(t.dataset.vt==='zh')speak1('你好{n}！我是你的宇航员小伙伴，我们一起飞去火星吧！','zh-CN');else speak1('Hi {n}! I am your astronaut buddy. Let’s fly to Mars together!','en-US');return}
+   if(t.dataset.vt){if(t.dataset.vt==='nat'){say('你好，{n}！我是小小宇航员。点一个星球，我们一起去探险吧！','Hi {n}! I\'m your little astronaut. Tap a planet and let\'s explore together!');return}if(t.dataset.vt==='zh')speak1('你好{n}！我是你的宇航员小伙伴，我们一起飞去火星吧！','zh-CN');else speak1('Hi {n}! I am your astronaut buddy. Let’s fly to Mars together!','en-US');return}
    if(t.dataset.b){const id=t.dataset.b,b=B[id];SFX.tap();if(S.badges[id])say(`这是${b.zh}徽章！`,`This is your ${b.en} badge!`);else say(`去${b.zh}找到三个发现，就能得到这枚徽章。`,`Find three discoveries on ${b.en2} to win this badge.`);return}
    if(t.dataset.fx!=null){const f=FART[+t.dataset.fx];const b=f.id&&B[f.id];modal({art:`<img src="${f.src}" alt="" style="border-radius:18px">`,title:b?L(b.zh,b.en):L(f.zh,f.en),zh:b?`这是{n}画的${b.zh}！`:`{n}的${f.zh}，画得真好看！`,en:b?`This is ${b.en2}, drawn by {n}!`:`{n}'s ${f.en}. Beautiful!`});return}
    if(t.dataset.gi!=null){const i=+t.dataset.gi,g=S.gallery[i];if(!g)return;modal({art:`<img src="${esc(g.img)}" alt="" style="background:#fff;border-radius:18px">`,title:g.id?L(B[g.id].zh,B[g.id].en):L('我的画','My drawing'),zh:'{n}画得真好看！',en:'What a lovely drawing, {n}!',btns:[{zh:'好的',en:'OK'},{zh:'删除这张',en:'Delete',fn:()=>{S.gallery.splice(i,1);save();renderBook()}}]});return}
    if(t.id==='rmPhoto'){S.photo='';save();refreshAstro();renderBook();return}
    if(t.id==='resetP')modal({title:L('要重新开始吗？','Start over?'),zh:'星星、徽章和进度都会清空，画和照片会留着。',en:'Stars, badges and progress will be cleared. Drawings and the photo stay.',speak:false,btns:[{zh:'不要',en:'No'},{zh:'重新开始',en:'Start over',fn:()=>{Object.assign(S,{stars:0,facts:{},finds:{},badges:{},wiki:{},adv:{at:'earth',done:{},best:{},auto:!!(S.adv&&S.adv.auto)}});save();hud();renderBook()}}]})});
  $('#book').addEventListener('change',e=>{const t=e.target;
+   if(t.id==='vNat'){S.vnat=t.value==='1';save();vstop();renderBook();say('你好，{n}！我是小小宇航员。点一个星球，我们一起去探险吧！','Hi {n}! I\'m your little astronaut. Tap a planet and let\'s explore together!');return}
    if(t.id==='vZh'||t.id==='vEn'){S[t.id==='vZh'?'vzh':'ven']=t.value;save();speak1(t.id==='vZh'?'你好{n}，我们一起去太空探险吧！':'Hi {n}! Let’s explore space together!',t.id==='vZh'?'zh-CN':'en-US');return}
    if(t.id==='vRate'){S.vrate=+t.value;save();speak1('你好{n}，我们一起去太空探险吧！','zh-CN');return}
    if(t.id==='useCartoon'){S.cartoon=t.checked;save();refreshAstro();renderBook();return}
@@ -917,7 +938,12 @@ function bind(){
  (async()=>{try{const d=window.claude&&window.claude.use?await window.claude.use('dictation'):null;if(d){DI=d;d.onFinal(({text})=>heard(text,true));d.onPartial(({text})=>heard(text,false));d.onState(({state})=>setL(state==='listening'));$('#mic').hidden=false}}catch(e){}})();
 }
 
-window.FX={S,B,say,SFX,tone,save,addStars,confetti,modal,L,tx,ic,fart,FA,img,show,astro,nmS,ac,art,esc,shuffle,pick,toast,gtop,mood,ORDER,PL,ALL,goFly,get GM(){return GM},playMenu,RM};
+/* iPad Safari: no pinch or double-tap zoom anywhere in the game, and game controls never trigger page gestures */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.target.closest&&e.target.closest('.shc,#shC,#advC,.advb')))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1){e.preventDefault();return}if(e.target.closest&&e.target.closest('.shc,#shC,#advC,.advb:not(#advX)'))e.preventDefault()},{passive:false});
+window.FX={hush:()=>vstop(),_vx:{VX,vseg,vkey,vrec},S,B,say,SFX,tone,save,addStars,confetti,modal,L,tx,ic,fart,FA,img,show,astro,nmS,ac,art,esc,shuffle,pick,toast,gtop,mood,ORDER,PL,ALL,goFly,get GM(){return GM},playMenu,RM};
 function start(data){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object')Object.assign(S,d)}catch(e){}
  if(data&&typeof data.stars==='number'){const{gallery,photo,...rest}=data;Object.assign(S,rest)}
  bind();refreshAstro();sky();applyLang();show('map');
@@ -927,6 +953,7 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
 <script src="adv.js"></script>
+<script src="vox/index.js"></script>
 <script src="more.js"></script>
 <script src="shoot.js"></script>
 </body>

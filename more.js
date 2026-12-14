@@ -27,6 +27,14 @@ const css=document.createElement('style');css.textContent=`
 #vp .vbox{display:grid;place-items:center;min-height:0}
 #vp iframe{width:min(100%,calc((100vh - 110px)*16/9));aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
 .dance{position:relative;height:100%;overflow:hidden}
+.dance.full{position:fixed;inset:0;z-index:18;height:auto;background:#120f3a}
+.dance.full .dbot{height:min(64vh,600px);bottom:clamp(120px,15vh,170px)}
+body.dancing>header,body.dancing>nav{visibility:hidden}
+.dance.full .dpl{display:none}
+.dance.full .dctl{background:linear-gradient(transparent,rgba(8,7,26,.6) 40%);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.dance.full .dsong{min-height:50px;font-size:16px;padding:0 14px}
+.dance.full .dplay{width:74px;height:74px}
+.dance.full .dcue{top:max(18px,env(safe-area-inset-top));font-size:clamp(34px,6vw,64px)}
 #dCv{position:absolute;inset:0;width:100%;height:100%}
 .dcue{position:absolute;z-index:2;left:0;right:0;top:10px;text-align:center;font-size:clamp(30px,5vw,54px);font-weight:800;line-height:1.1;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.45);padding:0 16px}
 .dcue small{display:block;font-size:.5em;color:var(--sky);margin-top:4px}
@@ -127,26 +135,33 @@ function openVideo(id){const v=VIDS.find(x=>x.id===id);if(!v)return;SFX.tap();
   $('#vpX').addEventListener('click',closeVideo)}
  $('#vpX span').textContent=L('返回','Back');vp.querySelector('h3').innerHTML=esc(L(v.zh,v.en));
  vp.querySelector('.vbox').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&autoplay=1&playsinline=1&modestbranding=1" title="${esc(v.en)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
- vp.hidden=false;try{speechSynthesis.cancel()}catch(e){}
+ vp.hidden=false;F.hush()
  S.vids=S.vids||{};if(!S.vids[id]){S.vids[id]=1;save();addStars(1)}}
 function closeVideo(){const vp=$('#vp');if(!vp)return;vp.querySelector('.vbox').innerHTML='';vp.hidden=true;SFX.tap();renderVideos()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#vp')&&!$('#vp').hidden)closeVideo()});
 
 /* ---------------- dance party ---------------- */
 const SONGS=[
- {id:'rocket',zh:'火箭蹦蹦跳',en:'Rocket Bounce',bpm:126,pl:'mars',roots:[0,4,5,3],
+ /* bouncy chiptune pop in C major */
+ {id:'rocket',zh:'火箭蹦蹦跳',en:'Rocket Bounce',bpm:128,pl:'mars',key:0,sc:'maj',roots:[0,4,5,3],style:'pop',
   mel:[4,4,null,7,6,4,2,null, 1,null,4,null,6,6,4,null, 5,5,null,7,9,7,5,null, 3,null,5,4,3,2,1,null]},
- {id:'disco',zh:'星星迪斯科',en:'Star Disco',bpm:116,pl:'saturn',roots:[5,3,0,4],
-  mel:[5,null,7,null,9,8,7,5, 3,null,5,null,7,null,5,null, 4,null,4,7,9,null,7,null, 6,null,8,6,4,null,null,null]},
- {id:'savanna',zh:'草原鼓鼓',en:'Savanna Drums',bpm:110,pl:'earth',roots:[0,3,4,0],drum:'tom',
+ /* four-on-the-floor disco in A minor: octave bass, open hats, string stabs */
+ {id:'disco',zh:'星星迪斯科',en:'Star Disco',bpm:112,pl:'saturn',key:-3,sc:'min',roots:[0,5,3,4],style:'disco',
+  mel:[7,null,null,9,null,7,6,null, 7,null,null,4,null,null,null,null, 5,null,null,6,null,7,9,null, 8,null,7,null,6,null,4,null]},
+ /* hand drums and marimba, pentatonic in F */
+ {id:'savanna',zh:'草原鼓鼓',en:'Savanna Drums',bpm:98,pl:'earth',key:5,sc:'pen',roots:[0,3,4,0],style:'drums',
   mel:[0,2,4,null,4,2,4,7, 5,null,4,null,2,null,null,null, 4,4,5,4,2,0,2,null, 1,null,2,null,0,null,null,null]},
- {id:'zoom',zh:'冲呀冲',en:'Zoom Zoom',bpm:138,pl:'neptune',roots:[0,5,3,4],
-  mel:[7,7,7,null,4,null,7,null, 9,9,9,null,7,null,5,null, 8,null,7,null,5,null,3,null, 4,5,6,7,8,null,7,null]}
+ /* fast racing electro in E minor: driving 16th arpeggios and rising sweeps */
+ {id:'zoom',zh:'冲呀冲',en:'Zoom Zoom',bpm:150,pl:'neptune',key:4,sc:'min',roots:[0,5,2,6],style:'race',
+  mel:[7,7,7,null,4,null,7,null, 9,9,9,null,7,null,5,null, 8,null,7,null,5,null,3,null, 4,5,6,7,8,null,9,null]},
+ /* slow floaty lullaby-waltz in G, 3/4 feel */
+ {id:'float',zh:'月亮摇摇',en:'Moon Waltz',bpm:84,pl:'moon',key:7,sc:'maj',roots:[0,3,4,0],style:'waltz',
+  mel:[4,null,5,4,null,2, 3,null,null,1,null,null, 2,null,3,2,null,0, 4,null,null,null,null,null]}
 ];
 const MOVES=[['m-jump','跳一跳！','Jump, jump!'],['m-sway','左右摇一摇！','Wiggle side to side!'],['m-spin','转个圈圈！','Spin around!'],['m-clap','拍拍手！','Clap your hands!'],['m-rocket','蹲下来，像火箭一样跳起来！','Crouch down, then blast off like a rocket!'],['m-up','举起手，摇一摇！','Hands up and wave!'],['m-float','像宇航员一样慢慢飘！','Float slowly like an astronaut!']];
 const DPL=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto','io','titan','redgiant','bluestar','neutron'];
-const MAJ=[0,2,4,5,7,9,11];
-const midi=d=>60+12*Math.floor(d/7)+MAJ[((d%7)+7)%7];
+const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],pen:[0,2,4,7,9]};
+const midi=d=>{const sc=SCALES[D.song.sc]||SCALES.maj,n=sc.length;return 60+(D.song.key||0)+12*Math.floor(d/n)+sc[((d%n)+n)%n]};
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const D={song:SONGS[0],pl:'mars',on:false,frz:false,frozen:false,step:0,next:0,timer:0,raf:0,master:null,noise:null,beats:[],pulse:0,move:0,dsec:0,earned:0,frzAt:0,lastT:0,planetImg:null,plId:''};
 function A(){return F.ac()}
@@ -154,17 +169,45 @@ function noiseBuf(a){if(D.noise)return D.noise;const n=a.sampleRate*0.5,b=a.crea
 function env(a,g,t,v,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
 function osc(a,type,f,t,dur,v,f2){const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*0.8);env(a,g,t,v,dur);o.connect(g).connect(D.master);o.start(t);o.stop(t+dur+0.05)}
 function nz(a,t,dur,v,type,f){const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a);fl.type=type;fl.frequency.value=f;env(a,g,t,v,dur);s.connect(fl).connect(g).connect(D.master);s.start(t);s.stop(t+dur+0.05)}
-function sched(a,step,t){const so=D.song,bar=Math.floor(step/8)%4,s8=step%8,root=so.roots[bar];
- if(s8%2===0)osc(a,'sine',150,t,0.28,0.9,42);
- if(s8===2||s8===6){nz(a,t,0.16,0.35,'bandpass',1900);if(so.drum!=='tom')nz(a,t+0.012,0.1,0.2,'bandpass',1200)}
- if(s8%2===1)nz(a,t,0.045,0.12,'highpass',7500);
- if(so.drum==='tom'&&(s8===3||s8===5||s8===7))osc(a,'sine',s8===7?140:200,t,0.22,0.5,s8===7?90:120);
- osc(a,'triangle',hz(midi(root)-24),t,0.2,0.45);if(s8%2===1)osc(a,'triangle',hz(midi(root)-12),t,0.14,0.25);
- if(s8%2===1)for(const k of[0,2,4])osc(a,'square',hz(midi(root+k)),t,0.08,0.025);
- const m=so.mel[step%32];if(m!=null){osc(a,'square',hz(midi(m)+12),t,0.2,0.07);osc(a,'triangle',hz(midi(m)+12),t,0.26,0.12)}
- if(s8%2===0)D.beats.push(t)}
+function sched(a,step,t){const so=D.song,st=so.style,W=st==='waltz',bl=W?6:8,bar=Math.floor(step/bl)%4,s8=step%bl,root=so.roots[bar],len=so.mel.length,m=so.mel[step%len],sd=60/so.bpm/2;
+ const chord=(lo,type,dur,v)=>{for(const k of[0,2,4])osc(a,type,hz(midi(root+k)+lo),t,dur,v)};
+ if(st==='pop'){ /* chiptune: kick on beats, snare 2 & 4, bouncy octave bass, square lead */
+  if(s8%2===0)osc(a,'sine',150,t,0.25,0.9,45);
+  if(s8===2||s8===6){nz(a,t,0.14,0.32,'bandpass',2000);nz(a,t+0.01,0.08,0.18,'bandpass',1200)}
+  if(s8%2===1)nz(a,t,0.04,0.1,'highpass',8000);
+  osc(a,'square',hz(midi(root)-(s8%2?12:24)),t,0.15,0.06);
+  if(s8===1||s8===5)chord(0,'square',0.07,0.02);
+  if(m!=null)osc(a,'square',hz(midi(m)+12),t,0.18,0.06);
+ }else if(st==='disco'){ /* four-on-floor, open hat on offbeats, clap, octave bass, string pad and pluck lead */
+  if(s8%2===0)osc(a,'sine',120,t,0.3,1,40);
+  if(s8%2===1)nz(a,t,0.22,0.16,'highpass',6500);else nz(a,t,0.03,0.07,'highpass',9000);
+  if(s8===2||s8===6){nz(a,t,0.12,0.35,'bandpass',1500);nz(a,t+0.015,0.12,0.25,'bandpass',1100)}
+  osc(a,'sawtooth',hz(midi(root)-(s8%2?12:24)),t,0.12,0.07);
+  if(s8===0)chord(0,'sawtooth',sd*7,0.018);if(s8===3||s8===7)chord(12,'triangle',0.09,0.05);
+  if(m!=null){osc(a,'sawtooth',hz(midi(m)+12),t,0.3,0.05);osc(a,'sine',hz(midi(m)+24),t,0.35,0.06)}
+ }else if(st==='drums'){ /* no kick drum: talking toms, congas, shaker, wooden marimba */
+  const pat=[1,0,0,1,0,1,0,0][s8];if(pat)osc(a,'sine',s8===0?95:130,t,0.35,0.9,s8===0?55:80);
+  if(s8===2||s8===6)osc(a,'sine',330,t,0.12,0.45,250);if(s8===7||s8===4&&bar%2)osc(a,'sine',260,t,0.12,0.4,200);
+  nz(a,t,0.05,s8%2?0.09:0.05,'bandpass',5500);
+  if(s8===0||s8===4)osc(a,'sine',hz(midi(root)-24),t,0.4,0.4);
+  if(m!=null){osc(a,'sine',hz(midi(m)+12),t,0.28,0.26);osc(a,'sine',hz(midi(m)+12)*4,t,0.05,0.05)}
+  if(s8===4&&bar===3)for(let k=0;k<4;k++)osc(a,'sine',hz(midi(root+k*2)+24),t+k*sd/2,0.15,0.1);
+ }else if(st==='race'){ /* fast electro: driving kick, 16th arpeggio, bright saw lead, sweep every 4 bars */
+  if(s8%2===0)osc(a,'sine',170,t,0.18,0.9,50);if(s8===2||s8===6)nz(a,t,0.12,0.3,'bandpass',2600);
+  nz(a,t,0.03,0.08,'highpass',9000);
+  osc(a,'sawtooth',hz(midi(root)-24),t,0.1,0.09);osc(a,'sawtooth',hz(midi(root)-24),t+sd/2,0.08,0.06);
+  const ar=[0,2,4,7][(step*2)%4],ar2=[0,2,4,7][(step*2+1)%4];osc(a,'square',hz(midi(root+ar)+12),t,0.06,0.03);osc(a,'square',hz(midi(root+ar2)+12),t+sd/2,0.06,0.03);
+  if(m!=null){osc(a,'sawtooth',hz(midi(m)+12),t,0.16,0.05);osc(a,'square',hz(midi(m)+24),t,0.12,0.03)}
+  if(s8===0&&bar===3){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(1600,t+sd*8);env(a,g,t,0.03,sd*8);o.connect(g).connect(D.master);o.start(t);o.stop(t+sd*8+0.05)}
+ }else{ /* waltz: soft bass on 1, chime chords on 2 and 3, music-box melody */
+  if(s8===0){osc(a,'sine',hz(midi(root)-24),t,0.9,0.5);osc(a,'sine',90,t,0.3,0.4,50)}
+  if(s8===2||s8===4)chord(0,'triangle',0.4,0.05);
+  if(s8%2===1)nz(a,t,0.04,0.04,'highpass',9000);
+  if(m!=null){osc(a,'sine',hz(midi(m)+12),t,0.8,0.2);osc(a,'sine',hz(midi(m)+24),t,0.5,0.06)}
+ }
+ if(s8%(W?2:2)===0)D.beats.push(t)}
 function tick(){const a=A();if(!a||!D.on||D.frozen)return;const sd=60/D.song.bpm/2;
- while(D.next<a.currentTime+0.14){sched(a,D.step,D.next);D.step++;D.next+=sd;if(D.step%16===0)nextMove()}}
+ while(D.next<a.currentTime+0.14){sched(a,D.step,D.next);D.step++;D.next+=sd;if(D.step%(D.song.style==='waltz'?12:16)===0)nextMove()}}
 function startMusic(){const a=A();if(!a)return;if(!D.master){D.master=a.createGain();D.master.connect(a.destination)}
  D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setValueAtTime(0.55,a.currentTime);
  D.on=true;D.frozen=false;D.step=0;D.next=a.currentTime+0.08;D.beats=[];D.lastT=performance.now();D.frzAt=D.frz?a.currentTime+7+Math.random()*6:0;
@@ -185,7 +228,7 @@ function loop(){cancelAnimationFrame(D.raf);const cv=$('#dCv');if(!cv||curScr!==
    D.dsec+=dt;if(D.dsec>=40&&D.earned<5){D.dsec=0;D.earned++;addStars(1);toast(L(`跳得真棒，${S.name}！+1 颗星`,`Great dancing, ${S.name}! +1 star`))}
    if(D.frz&&D.frzAt&&a.currentTime>D.frzAt)freeze()}
   D.pulse*=Math.pow(0.02,dt);drawBg(cv,now/1000)};step()}
-function drawBg(cv,t){const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+function drawBg(cv,t){const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#120f3a');g.addColorStop(1,'#2a1550');x.fillStyle=g;x.fillRect(0,0,w,h);
  const on=D.on&&!D.frozen,p=D.pulse;
  for(let i=0;i<70;i++){const sx=(i*137.5%100)/100*w,sy=(i*61.3%100)/100*h*0.8,tw=0.4+0.6*Math.abs(Math.sin(t*2+i));x.fillStyle=`rgba(255,255,255,${tw*0.8})`;x.fillRect(sx,sy,2,2)}
@@ -203,7 +246,7 @@ function renderDance(){const w=$('#danceWrap');
  const c=$('#dCue');c.innerHTML=D.on?tx(MOVES[Math.max(0,D.move)][1],MOVES[Math.max(0,D.move)][2]):tx('点绿色按钮，一起跳舞吧！','Tap the play button and dance!');
  if(D.on){const b=$('#dBot');b.className='dbot '+MOVES[Math.max(0,D.move)][0];b.style.setProperty('--b',(60/D.song.bpm)+'s')}
  drawCtl();D.lastT=performance.now();requestAnimationFrame(loop)}
-function drawCtl(){const p=$('#dPlay');if(!p)return;p.classList.toggle('on',D.on);p.innerHTML=D.on?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>':playSvg;p.setAttribute('aria-label',D.on?'pause':'play');
+function drawCtl(){const p=$('#dPlay');if(!p)return;const dw=$('#danceWrap');if(dw)dw.classList.toggle('full',D.on);document.body.classList.toggle('dancing',D.on);p.classList.toggle('on',D.on);p.innerHTML=D.on?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>':playSvg;p.setAttribute('aria-label',D.on?'pause':'play');
  const f=$('#dFrz');f.setAttribute('aria-pressed',String(D.frz));f.textContent=L('定住游戏','Freeze game')+(D.frz?' ✓':'');
  document.querySelectorAll('.dsong').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.song===D.song.id)));document.querySelectorAll('.dpl button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pl===D.pl)))}
 document.addEventListener('click',e=>{if(curScr!=='dance')return;const t=e.target.closest('#danceWrap button');if(!t)return;F.ac();
@@ -270,7 +313,7 @@ function game(m){if(m==='memory'){M=null;memDraw();say('翻牌配对！选一个
 function gclick(a){if(a.startsWith('lv'))memStart(+a.slice(2));else if(a[0]==='c'&&/^c\d+$/.test(a))memTap(+a.slice(1));
  else if(/^s\d+$/.test(a))skyTap(+a.slice(1));else if(/^k\d+$/.test(a))skyStart(+a.slice(1));else if(a==='knext')skyStart((K.ci+1)%CONS.length);else if(a==='kagain')skyStart(K.ci);else if(a==='ksay'){const c=K.c;if(K.done)say(c.f[0],c.f[1]);else say(`点发光的星星`,`Tap the glowing star`)}}
 function redraw(){if(F.GM==='memory')memDraw();else if(F.GM==='sky'&&K)skyDraw()}
-function show(n){curScr=n;if(n!=='dance'&&D.on)stopMusic(true);if(n==='video')renderVideos();if(n==='dance')renderDance()}
+function show(n){curScr=n;if(n!=='dance')document.body.classList.remove('dancing');if(n!=='dance'&&D.on)stopMusic(true);if(n==='video')renderVideos();if(n==='dance')renderDance()}
 const am=$('#artMem');if(am)am.innerHTML=`<svg viewBox="0 0 170 110"><g transform="rotate(-8 50 55)"><rect x="22" y="14" width="56" height="78" rx="10" fill="#3a33a0" stroke="#8fd3ff" stroke-width="3"/><path fill="#ffd34d" d="M50 38l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z"/></g><g transform="rotate(8 120 55)"><rect x="92" y="14" width="56" height="78" rx="10" fill="#1d1a48" stroke="#57e39b" stroke-width="3"/><circle cx="120" cy="53" r="20" fill="#d4572a"/></g></svg>`;
 const as=$('#artSky');if(as)as.innerHTML=`<svg viewBox="0 0 170 110"><rect width="170" height="110" rx="18" fill="#0b0a2a"/><path d="M30 30L60 64 90 40 118 70 146 34" stroke="#ffe38a" stroke-width="3" fill="none" stroke-linecap="round"/>${[[30,30],[60,64],[90,40],[118,70],[146,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`).join('')}</svg>`;
 window.MORE={show,game,gclick,redraw,_:{D,VIDS,CONS,get M(){return M},get K(){return K},startMusic,stopMusic,freeze}};

@@ -158,8 +158,8 @@ function finish(){mode='done';for(const k in hold)hold[k]=false;drag=null;docume
 function win(){const g=G,id=g.id,sh=st(),first=!sh.done[id];finish();
  const rating=1+(g.score>=g.need?1:0)+(g.hits<=1?1:0);sh.done[id]=1;sh.best[id]=Math.max(sh.best[id]||0,rating);save();
  addStars(first?3:1);confetti();const f=B[id].facts[Math.floor(Math.random()*B[id].facts.length)],nx=LV[g.i+1];
- modal({art:`<img src="${img(id,180)}" alt="">`,title:L(`到达${B[id].zh}！`,`You reached ${B[id].en}!`)+`<br><span style="font-size:.8em">${'★'.repeat(rating)}${'☆'.repeat(3-rating)}</span>`,
-  pages:[[`{n}打掉了${g.score}个小石头星，飞到了${B[id].zh}！`,`{n} blasted ${g.score} rocks and reached ${B[id].en2}!`],f],
+ modal({art:`<img src="${img(id,180)}" alt="">`,title:L(`到达${B[id].zh}！`,`You reached ${B[id].en}!`)+`<br><span style="font-size:.8em">${'★'.repeat(rating)}${'☆'.repeat(3-rating)} · ${g.score}</span>`,
+  pages:[[`{n}飞到了${B[id].zh}！一路上打掉了好多小石头星，真厉害！`,`{n} made it to ${B[id].en2}! You blasted lots of space rocks. Amazing!`],f],
   btns:[...(nx?[{zh:`飞去${B[nx].zh}`,en:`Fly to ${B[nx].en}`,fn:()=>start(g.i+1)}]:[]),{zh:'再玩一次',en:'Play again',fn:()=>start(g.i)},{zh:'选关卡',en:'Levels',fn:menu}]})}
 function lose(){const g=G;finish();say('飞船需要修一修，再试一次吧！','The ship needs a fix. Let’s try again!');
  modal({art:F.astro('','pout'),title:L('哎呀，撞到啦！','Oops, crash!'),zh:'别担心，宇航员都要多练习。再飞一次吧！',en:'Don’t worry, every astronaut needs practice. Let’s fly again!',speak:false,
@@ -170,7 +170,7 @@ function menu(){mode='menu';G=null;ov.classList.add('menu');const sh=st();
  <label class="shauto"><input type="checkbox" id="shAuto" ${sh.auto?'checked':''}> ${L('自动发射子弹（更简单）','Auto-fire (easier)')}</label></div>`;
  lt=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 function open(){ov.hidden=false;layout();menu();say('太空射击！选一个星球飞过去吧。','Space Blaster! Pick a world to fly to.')}
-function close(){ov.hidden=true;mode='menu';G=null;cancelAnimationFrame(raf);finish();try{speechSynthesis.cancel()}catch(e){}}
+function close(){ov.hidden=true;mode='menu';G=null;cancelAnimationFrame(raf);finish();F.hush()}
 
 /* ---------- input ---------- */
 $('#shX').addEventListener('click',()=>{SFX.tap();if(mode==='menu')close();else menu()});

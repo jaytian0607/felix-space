@@ -160,7 +160,7 @@ function startFly(to){const a=A(),from=a.at;if(from===to){startPlat(to);return}
  let belt=null;if(!moonT&&Math.min(AU[from],AU[to])<2.2&&Math.max(AU[from],AU[to])>3.3){const p0=(Math.log(2.2)-la)/(lb-la),p1=(Math.log(3.3)-la)/(lb-la);belt=[Math.min(p0,p1),Math.max(p0,p1)]}
  F={from,to,km,dur,t:0,p:0,ci:-1,sx:0,sy:.4,vx:0,obs:[],sp:1,ss:.5,hits:0,got:0,hit:0,arr:0,pass,belt,beltSaid:0,mood:'smile',mt:0,msg:null,dest:im(bodySrc(to,520)),orig:im(bodySrc(from,520))};
  fade=.8;fadeC='#05040f';
- say(`准备发射！从${B[from].zh}飞去${B[to].zh}，大约要飞${kmZh(km)}。用手指拖着飞船，躲开石头，收集星星！`,`Get ready! We're flying from ${en2(from)} to ${en2(to)}, about ${kmEn(km)}. Drag the rocket to dodge rocks and grab stars!`)}
+ say(`准备发射！我们飞去${B[to].zh}！用手指拖着飞船，躲开石头，收集星星！`,`Get ready! We're flying to ${en2(to)}! Drag the rocket to dodge rocks and grab stars!`)}
 const ZS=.16;const fk=()=>[W*.066,H*.062];
 function spawnRock(f,belt){const aim=Math.random()<(belt?.3:.42),n=9,sh=[];for(let i=0;i<n;i++)sh.push(rnd(.72,1.1));
  f.obs.push({k:'m',x:aim?f.sx+rnd(-.25,.25):rnd(-1.3,1.3),y:aim?f.sy+rnd(-.2,.2):rnd(-1,1),z:1,r:belt?rnd(.07,.13):rnd(.1,.19),rot:rnd(0,6),vr:rnd(-1.6,1.6),sh,
