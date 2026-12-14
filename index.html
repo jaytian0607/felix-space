@@ -11,6 +11,7 @@
 :root{color-scheme:dark;--bg:#0e0c2a;--card:#1d1a48;--card2:#2b2768;--line:#433d93;--ink:#fff;--mute:#c9c6f2;--acc:#ff6b5b;--sky:#8fd3ff;--sun:#ffd34d;--good:#57e39b;--f:"Baloo 2","ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+.ver{font-size:13px;opacity:.45;margin:14px 0 0}
 html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,canvas{-webkit-touch-callout:none}
 body{background:var(--bg);color:var(--ink);font:18px/1.4 var(--f);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -323,7 +324,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
   <button data-go="wiki"><i data-ic="book"></i><span data-zh="百科" data-en="Learn"></span></button>
   <button data-go="book"><i data-ic="medal"></i><span data-zh="徽章" data-en="Badges"></span></button>
 </nav>
-<div class="intro" id="intro"><div><div class="introrow"><div id="introAstro"></div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption data-zh="长大要当宇航员！" data-en="Future astronaut!"></figcaption></figure></div><h2 id="introT">Felix 的太空探险</h2><p data-zh="小小宇航员，准备好了吗？" data-en="Little astronaut, are you ready?"></p><button class="go" id="goBtn" data-zh="出发！" data-en="Let's go!"></button></div></div>
+<div class="intro" id="intro"><div><div class="introrow"><div id="introAstro"></div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption data-zh="长大要当宇航员！" data-en="Future astronaut!"></figcaption></figure></div><h2 id="introT">Felix 的太空探险</h2><p data-zh="小小宇航员，准备好了吗？" data-en="Little astronaut, are you ready?"></p><button class="go" id="goBtn" data-zh="出发！" data-en="Let's go!"></button><p class="ver">版本 Version 12-15b</p></div></div>
 <div id="modal" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><div class="mart" id="mArt"></div><h3 id="mTitle"></h3><div id="mText" class="mtext"></div><div class="mnav" id="mNav"></div><div class="mbtns" id="mBtns"></div></div></div>
 <div id="count"></div><div id="toast" hidden></div>
 <canvas id="fx"></canvas>
@@ -486,13 +487,14 @@ const VX={q:[],busy:false,src:null,buf:new Map(),pk:new Map(),gen:0},VEND='。�
 function vseg(t){t=nmS(String(t)).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();const out=[];let b='';for(let i=0;i<t.length;i++){const ch=t[i];b+=ch;if(VEND.includes(ch)){while(i+1<t.length&&VEND.includes(t[i+1]))b+=t[++i];out.push(b);b=''}else if(ch==='.'&&t[i+1]===' '){out.push(b);b=''}}out.push(b);return out.map(x=>x.trim()).filter(x=>x&&/[A-Za-z0-9一-鿿]/.test(x))}
 function vkey(l,p){let h=0x811c9dc5;const x=l+'|'+p;for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return('0000000'+h.toString(16)).slice(-8)}
 const vrec=it=>S.vnat!==false&&window.VOX&&VOX.k[vkey(it.l,it.t)];
-async function vbytes(e){const url='vox/'+VOX.p[e[0]],off=e[1],len=e[2];let full=VX.pk.get(url);
+async function vbytes(e){const url='vox/'+VOX.p[e[0]]+(VOX.v?'?v='+VOX.v:''),off=e[1],len=e[2];let full=VX.pk.get(url);
  if(!full){const r=await fetch(url,{headers:{Range:`bytes=${off}-${off+len-1}`}});if(r.status===206)return r.arrayBuffer();if(!r.ok)throw new Error('vox');full=r.arrayBuffer();VX.pk.set(url,full)}
  return (await full).slice(off,off+len)}
 async function vclip(k){if(VX.buf.has(k))return VX.buf.get(k);const a=ac(),ab=await vbytes(VOX.k[k]);const buf=await new Promise((res,rej)=>a.decodeAudioData(ab,res,rej));VX.buf.set(k,buf);if(VX.buf.size>250)VX.buf.delete(VX.buf.keys().next().value);return buf}
 function vstop(){VX.gen++;VX.q=[];VX.busy=false;if(VX.src){try{VX.src.onended=null;VX.src.stop()}catch(e){}VX.src=null}try{SY&&SY.cancel()}catch(e){}}
 function vnext(){const g=VX.gen,it=VX.q.shift();if(!it){VX.busy=false;return}VX.busy=true;const a=ac();
- if(!vrec(it)||!a||a.state!=='running'){vdev(it,g);return}
+ if(!vrec(it)||!a){vdev(it,g);return}
+ if(a.state!=='running'){let ok=false;const t=setTimeout(()=>{if(!ok&&g===VX.gen){ok=true;vdev(it,g)}},700);try{a.resume().then(()=>{if(ok||g!==VX.gen)return;ok=true;clearTimeout(t);VX.q.unshift(it);vnext()})}catch(e){}return}
  vclip(vkey(it.l,it.t)).then(buf=>{if(g!==VX.gen)return;const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=()=>{if(g===VX.gen){VX.src=null;vnext()}};VX.src=s;s.start()}).catch(()=>{if(g===VX.gen)vdev(it,g)})}
 function vdev(it,g){if(!SY){vnext();return}let t=it.t;while(VX.q.length&&VX.q[0].l===it.l&&!vrec(VX.q[0]))t+=' '+VX.q.shift().t;
  let done=false,to=0;const fin=()=>{if(done||g!==VX.gen)return;done=true;clearTimeout(to);vnext()};
@@ -952,9 +954,9 @@ const H=window.claude&&window.claude.hot;
 if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
-<script src="adv.js"></script>
-<script src="vox/index.js"></script>
-<script src="more.js"></script>
-<script src="shoot.js"></script>
+<script src="adv.js?v=20261215b"></script>
+<script src="vox/index.js?v=20261215b"></script>
+<script src="more.js?v=20261215b"></script>
+<script src="shoot.js?v=20261215b"></script>
 </body>
 </html>
