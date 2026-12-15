@@ -27,6 +27,13 @@ const css=document.createElement('style');css.textContent=`
 #vp .vbox{display:grid;place-items:center;min-height:0}
 #vp iframe{width:min(100%,calc((100vh - 110px)*16/9));aspect-ratio:16/9;border:0;border-radius:18px;background:#000}
 .dance{position:relative;height:100%;overflow:hidden}
+.ytbox{position:absolute;z-index:3;left:50%;top:clamp(70px,13vh,130px);transform:translateX(-50%);width:min(64vw,640px);aspect-ratio:16/9;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);background:#000;transition:all .4s}
+.ytbox[hidden]{display:none}
+.ytbox iframe{width:100%;height:100%;border:0;display:block}
+.ytbox.tap{outline:6px solid var(--sun);animation:ytpulse 1s ease-in-out infinite}
+@keyframes ytpulse{50%{outline-color:transparent}}
+.dance.full .ytbox.playing{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:min(30vw,330px)}
+.dfav{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--sun);font-size:17px}
 .dance.full{position:fixed;inset:0;z-index:18;height:auto;background:#120f3a}
 .dance.full .dbot{height:min(64vh,600px);bottom:clamp(120px,15vh,170px)}
 body.dancing>header,body.dancing>nav{visibility:hidden}
@@ -158,6 +165,14 @@ const SONGS=[
  {id:'float',zh:'月亮摇摇',en:'Moon Waltz',bpm:84,pl:'moon',key:7,sc:'maj',roots:[0,3,4,0],style:'waltz',
   mel:[4,null,5,4,null,2, 3,null,null,1,null,null, 2,null,3,2,null,0, 4,null,null,null,null,null]}
 ];
+/* Felix's favourites: played from the official YouTube uploads (not copied), chorus part only, 30-60 s */
+const FAVS=[
+ {id:'yt-astro',zh:'太空舞曲',en:'Astronomia',yt:'iLBBRuVDOo4',s:12,e:57,bpm:126,pl:'neptune'},
+ {id:'yt-lava',zh:'地板是岩浆',en:'The Floor Is Lava',yt:'wbNAiN8FTfc',s:6,e:62,bpm:120,pl:'io'},
+ {id:'yt-peng',zh:'企鹅舞',en:'Penguin’s Game',yt:'yg3OuNkT8OU',s:12,e:57,bpm:130,pl:'europa'},
+ {id:'yt-love',zh:'恋爱的条件',en:'Love Options',yt:'NPqtL1dtrlA',s:60,e:105,bpm:123,pl:'venus'}
+];
+SONGS.push(...FAVS);
 const MOVES=[['m-jump','跳一跳！','Jump, jump!'],['m-sway','左右摇一摇！','Wiggle side to side!'],['m-spin','转个圈圈！','Spin around!'],['m-clap','拍拍手！','Clap your hands!'],['m-rocket','蹲下来，像火箭一样跳起来！','Crouch down, then blast off like a rocket!'],['m-up','举起手，摇一摇！','Hands up and wave!'],['m-float','像宇航员一样慢慢飘！','Float slowly like an astronaut!']];
 const DPL=['sun','mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto','io','titan','redgiant','bluestar','neutron'];
 const SCALES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],pen:[0,2,4,7,9]};
@@ -208,23 +223,44 @@ function sched(a,step,t){const so=D.song,st=so.style,W=st==='waltz',bl=W?6:8,bar
  if(s8%(W?2:2)===0)D.beats.push(t)}
 function tick(){const a=A();if(!a||!D.on||D.frozen)return;const sd=60/D.song.bpm/2;
  while(D.next<a.currentTime+0.14){sched(a,D.step,D.next);D.step++;D.next+=sd;if(D.step%(D.song.style==='waltz'?12:16)===0)nextMove()}}
-function startMusic(){const a=A();if(!a)return;if(!D.master){D.master=a.createGain();D.master.connect(a.destination)}
+let YTP=null,YTready=null;
+function ytApi(){if(YTready)return YTready;YTready=new Promise(res=>{if(window.YT&&YT.Player)return res();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.appendChild(sc)});return YTready}
+function ytStart(){const so=D.song;
+ if(IN_CLAUDE){modal({title:L('在网站版里跳','Dance on the website'),zh:`Felix 最爱的歌要在网站版里播放：${SITE}`,en:`Felix’s favourite songs play on the website version: ${SITE}`});return}
+ D.on=true;D.frozen=false;D.ytPlaying=false;D.bc=0;D.nb=0;D.move=-1;D.frzAt=0;D.lastT=performance.now();
+ const box=$('#ytBox');box.hidden=false;box.classList.remove('playing','tap');
+ const c=$('#dCue');if(c){c.className='dcue';c.innerHTML=tx(so.zh,so.en)}
+ const b=$('#dBot');if(b)b.className='dbot';
+ ytApi().then(()=>{if(!D.on||D.song!==so)return;
+  if(YTP&&YTP._vid===so.yt&&YTP.seekTo){try{YTP.seekTo(so.s,true);YTP.playVideo()}catch(e){}return}
+  if(YTP){try{YTP.destroy()}catch(e){}YTP=null}
+  box.innerHTML='<div id="ytP"></div>';
+  YTP=new YT.Player('ytP',{host:'https://www.youtube-nocookie.com',videoId:so.yt,playerVars:{start:so.s,end:so.e,autoplay:1,playsinline:1,rel:0,modestbranding:1,fs:0,iv_load_policy:3,controls:1},
+   events:{onReady:e=>{try{e.target.playVideo()}catch(_){}},onStateChange:ytState}});YTP._vid=so.yt});
+ clearTimeout(D.ytHint);D.ytHint=setTimeout(()=>{if(D.on&&D.song===so&&!D.ytPlaying){box.classList.add('tap');const cc=$('#dCue');if(cc)cc.innerHTML=tx('点一下视频，开始跳舞！','Tap the video to start dancing!');say('点一下视频，开始跳舞！','Tap the video to start dancing!')}},3000);
+ loop();drawCtl()}
+function ytState(e){const st=e.data,box=$('#ytBox');
+ if(st===1){if(!D.ytPlaying){D.ytPlaying=true;D.nb=performance.now();if(box){box.classList.remove('tap');box.classList.add('playing')}if(D.move<0)nextMove(true);const a=A();if(D.frz&&a&&!D.frozen)D.frzAt=a.currentTime+7+Math.random()*6}}
+ else if(st===0){if(D.on&&D.song.yt){stopMusic(true);SFX.win();say('跳得真棒！再跳一次吗？','Great dancing! Again?')}}
+ else if(st===2){if(!D.frozen)D.ytPlaying=false}}
+function startMusic(){if(D.song.yt){ytStart();return}const a=A();if(!a)return;if(!D.master){D.master=a.createGain();D.master.connect(a.destination)}
  D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setValueAtTime(0.55,a.currentTime);
  D.on=true;D.frozen=false;D.step=0;D.next=a.currentTime+0.08;D.beats=[];D.lastT=performance.now();D.frzAt=D.frz?a.currentTime+7+Math.random()*6:0;
  clearInterval(D.timer);D.timer=setInterval(tick,25);tick();D.move=-1;nextMove(true);loop();drawCtl()}
-function stopMusic(quiet){D.on=false;D.frozen=false;clearInterval(D.timer);const a=A();if(a&&D.master){D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setTargetAtTime(0.0001,a.currentTime,0.05)}
+function stopMusic(quiet){D.on=false;D.frozen=false;clearInterval(D.timer);clearTimeout(D.ytHint);D.ytPlaying=false;if(YTP){try{YTP.pauseVideo()}catch(e){}}const yb=$('#ytBox');if(yb){yb.hidden=true;yb.classList.remove('tap','playing')}const a=A();if(a&&D.master){D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setTargetAtTime(0.0001,a.currentTime,0.05)}
  const b=$('#dBot');if(b){b.className='dbot';}const c=$('#dCue');if(c){c.className='dcue';c.innerHTML=quiet?'':tx('点绿色按钮，一起跳舞吧！','Tap the play button and dance!')}drawCtl()}
 function nextMove(first){if(D.frozen)return;let i;do{i=Math.floor(Math.random()*MOVES.length)}while(i===D.move&&MOVES.length>1);if(first)i=0;D.move=i;const[m,zh,en]=MOVES[i],b=$('#dBot');
  if(b){b.className='dbot '+m;b.style.setProperty('--b',(60/D.song.bpm)+'s')}
  const c=$('#dCue');if(c){c.className='dcue';c.innerHTML=tx(zh,en)}say(zh,en)}
-function freeze(){const a=A();if(!a)return;D.frozen=true;D.master.gain.setTargetAtTime(0.0001,a.currentTime,0.02);const b=$('#dBot');if(b)b.classList.add('frozen');
+function freeze(){const a=A();if(!a)return;D.frozen=true;if(D.song.yt){try{YTP.pauseVideo()}catch(e){}}else D.master.gain.setTargetAtTime(0.0001,a.currentTime,0.02);const b=$('#dBot');if(b)b.classList.add('frozen');
  const c=$('#dCue');c.className='dcue freeze';c.innerHTML=tx('定住！一动也不动！','Freeze! Don’t move!');SFX.beep();say('定住！','Freeze!');
- setTimeout(()=>{if(!D.on||scrNow()!=='dance')return;D.frozen=false;D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setValueAtTime(0.55,a.currentTime);D.next=a.currentTime+0.06;D.frzAt=D.frz?a.currentTime+8+Math.random()*7:0;if(b)b.classList.remove('frozen');
+ setTimeout(()=>{if(!D.on||scrNow()!=='dance')return;D.frozen=false;if(D.song.yt){try{YTP.playVideo()}catch(e){}}else{D.master.gain.cancelScheduledValues(a.currentTime);D.master.gain.setValueAtTime(0.55,a.currentTime);D.next=a.currentTime+0.06}D.frzAt=D.frz?a.currentTime+8+Math.random()*7:0;if(b)b.classList.remove('frozen');
   const cue=MOVES[D.move];c.className='dcue';c.innerHTML=tx('继续跳！'+cue[1],'Dance! '+cue[2]);say('继续跳！','Dance!')},2600+Math.random()*1400)}
 let curScr='';const scrNow=()=>curScr;
 function loop(){cancelAnimationFrame(D.raf);const cv=$('#dCv');if(!cv||curScr!=='dance')return;
  const step=()=>{if(curScr!=='dance')return;D.raf=requestAnimationFrame(step);const a=A(),now=performance.now(),dt=Math.min(0.1,(now-D.lastT)/1000);D.lastT=now;
-  if(a&&D.on&&!D.frozen){while(D.beats.length&&D.beats[0]<=a.currentTime){D.beats.shift();D.pulse=1}
+  if(D.song.yt&&D.on&&D.ytPlaying&&!D.frozen){const bt=60000/D.song.bpm;if(now>=D.nb){D.nb=Math.max(D.nb+bt,now-bt);D.pulse=1;D.bc++;if(D.bc%16===0)nextMove()}}
+  if(a&&D.on&&!D.frozen&&(!D.song.yt||D.ytPlaying)){while(D.beats.length&&D.beats[0]<=a.currentTime){D.beats.shift();D.pulse=1}
    D.dsec+=dt;if(D.dsec>=40&&D.earned<5){D.dsec=0;D.earned++;addStars(1);toast(L(`跳得真棒，${S.name}！+1 颗星`,`Great dancing, ${S.name}! +1 star`))}
    if(D.frz&&D.frzAt&&a.currentTime>D.frzAt)freeze()}
   D.pulse*=Math.pow(0.02,dt);drawBg(cv,now/1000)};step()}
@@ -238,13 +274,15 @@ function drawBg(cv,t){const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth
   x.strokeStyle=`rgba(255,255,255,${p*0.5})`;x.lineWidth=6;x.beginPath();x.arc(cx,cy,pr*(1.05+(1-p)*0.4),0,Math.PI*2);x.stroke()}
  const fy=h*0.82;x.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<8;i++){x.fillStyle=`hsla(${(i*45+t*60)%360},90%,60%,${on?0.18+p*0.25*((i%2)?1:0.4):0.06})`;x.fillRect(i*w/8,fy,w/8-4,h-fy)}}
 function setPlanet(id){D.pl=id;D.planetImg=new Image();D.planetImg.src=img(id,420)}
-function renderDance(){const w=$('#danceWrap');
+function renderDance(){const w=$('#danceWrap'),keep=$('#ytBox');if(keep)keep.remove();
  w.innerHTML=`<canvas id="dCv"></canvas><div class="dcue" id="dCue"></div><div class="dbot" id="dBot">${astro('','grin')}</div>
- <div class="dctl"><div class="drow">${SONGS.map(s=>`<button class="dsong" data-song="${s.id}" aria-pressed="${s===D.song}">${ic('music')}${esc(L(s.zh,s.en))}</button>`).join('')}</div>
+ <div class="dctl"><div class="drow">${SONGS.filter(s=>!s.yt).map(s=>`<button class="dsong" data-song="${s.id}" aria-pressed="${s===D.song}">${ic('music')}${esc(L(s.zh,s.en))}</button>`).join('')}</div>
+ <div class="drow"><span class="dfav">★ ${esc(L('Felix 最爱','Felix’s favourites'))}</span>${FAVS.map(s=>`<button class="dsong" data-song="${s.id}" aria-pressed="${s===D.song}">${ic('tv')}${esc(L(s.zh,s.en))}</button>`).join('')}</div>
  <div class="drow"><button class="dplay" id="dPlay" aria-label="play"></button><button class="dfrz" id="dFrz"></button><div class="dpl">${DPL.map(id=>`<button data-pl="${id}" aria-pressed="${id===D.pl}" aria-label="${B[id].zh} ${B[id].en}"><img src="${img(id,46)}" alt=""></button>`).join('')}</div></div></div>`;
+ if(keep)w.appendChild(keep);else w.insertAdjacentHTML('beforeend','<div class="ytbox" id="ytBox" hidden></div>');
  if(!D.planetImg||D.plId!==D.pl){setPlanet(D.pl);D.plId=D.pl}
- const c=$('#dCue');c.innerHTML=D.on?tx(MOVES[Math.max(0,D.move)][1],MOVES[Math.max(0,D.move)][2]):tx('点绿色按钮，一起跳舞吧！','Tap the play button and dance!');
- if(D.on){const b=$('#dBot');b.className='dbot '+MOVES[Math.max(0,D.move)][0];b.style.setProperty('--b',(60/D.song.bpm)+'s')}
+ const c=$('#dCue');c.innerHTML=D.on&&D.move>=0?tx(MOVES[Math.max(0,D.move)][1],MOVES[Math.max(0,D.move)][2]):tx('点绿色按钮，一起跳舞吧！','Tap the play button and dance!');
+ if(D.on&&D.move>=0){const b=$('#dBot');b.className='dbot '+MOVES[Math.max(0,D.move)][0];b.style.setProperty('--b',(60/D.song.bpm)+'s')}
  drawCtl();D.lastT=performance.now();requestAnimationFrame(loop)}
 function drawCtl(){const p=$('#dPlay');if(!p)return;const dw=$('#danceWrap');if(dw)dw.classList.toggle('full',D.on);document.body.classList.toggle('dancing',D.on);p.classList.toggle('on',D.on);p.innerHTML=D.on?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>':playSvg;p.setAttribute('aria-label',D.on?'pause':'play');
  const f=$('#dFrz');f.setAttribute('aria-pressed',String(D.frz));f.textContent=L('定住游戏','Freeze game')+(D.frz?' ✓':'');

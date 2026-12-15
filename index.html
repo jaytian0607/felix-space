@@ -325,7 +325,7 @@ nav button[aria-current=page]{background:var(--card2);color:#fff}
   <button data-go="wiki"><i data-ic="book"></i><span data-zh="百科" data-en="Learn"></span></button>
   <button data-go="book"><i data-ic="medal"></i><span data-zh="徽章" data-en="Badges"></span></button>
 </nav>
-<div class="intro" id="intro"><div><div class="introrow"><div id="introAstro"></div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption data-zh="长大要当宇航员！" data-en="Future astronaut!"></figcaption></figure></div><h2 id="introT">Felix 的太空探险</h2><p data-zh="小小宇航员，准备好了吗？" data-en="Little astronaut, are you ready?"></p><button class="go" id="goBtn" data-zh="出发！" data-en="Let's go!"></button><p class="ver">版本 Version 12-15d</p></div></div>
+<div class="intro" id="intro"><div><div class="introrow"><div id="introAstro"></div><figure class="pol"><img src="img/museum.jpg" alt=""><figcaption data-zh="长大要当宇航员！" data-en="Future astronaut!"></figcaption></figure></div><h2 id="introT">Felix 的太空探险</h2><p data-zh="小小宇航员，准备好了吗？" data-en="Little astronaut, are you ready?"></p><button class="go" id="goBtn" data-zh="出发！" data-en="Let's go!"></button><p class="ver">版本 Version 12-16a</p></div></div>
 <div id="modal" class="modal" hidden><div class="box" role="dialog" aria-modal="true"><div class="mart" id="mArt"></div><h3 id="mTitle"></h3><div id="mText" class="mtext"></div><div class="mnav" id="mNav"></div><div class="mbtns" id="mBtns"></div></div></div>
 <div id="count"></div><div id="toast" hidden></div>
 <canvas id="fx"></canvas>
@@ -925,7 +925,7 @@ function bind(){
  $('#wikiGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();if(b.dataset.b)openBody(b.dataset.b);else openTopic(b.dataset.t)});
  $('#book').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
    if(t.dataset.vt){if(t.dataset.vt==='chk'){const a=ac();SFX.win();VX.last='';VX.err='';say('你好，{n}！我是小小宇航员。','Hi {n}! I\'m your little astronaut.');const out=$('#sndInfo');if(out)out.textContent=L('检查中…','Checking…');setTimeout(()=>{const o=$('#sndInfo');if(!o)return;const st=a?a.state:'none',n=window.VOX?Object.keys(VOX.k).length:0;
-  o.textContent=`${L('音频','Audio')}: ${st} · ${L('录音','Clips')}: ${n} · ${L('刚才用的','Just used')}: ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · ${L('版本','Version')} 12-15d`},2500);return}
+  o.textContent=`${L('音频','Audio')}: ${st} · ${L('录音','Clips')}: ${n} · ${L('刚才用的','Just used')}: ${VX.last==='clip'?L('自然人声 ✓','natural voice ✓'):VX.last==='device'?L('iPad 自带声音','iPad voice'):'—'}${VX.err?' · '+VX.err:''} · ${L('版本','Version')} 12-16a`},2500);return}
   if(t.dataset.vt==='nat'){say('你好，{n}！我是小小宇航员。点一个星球，我们一起去探险吧！','Hi {n}! I\'m your little astronaut. Tap a planet and let\'s explore together!');return}if(t.dataset.vt==='zh')speak1('你好{n}！我是你的宇航员小伙伴，我们一起飞去火星吧！','zh-CN');else speak1('Hi {n}! I am your astronaut buddy. Let’s fly to Mars together!','en-US');return}
    if(t.dataset.b){const id=t.dataset.b,b=B[id];SFX.tap();if(S.badges[id])say(`这是${b.zh}徽章！`,`This is your ${b.en} badge!`);else say(`去${b.zh}找到三个发现，就能得到这枚徽章。`,`Find three discoveries on ${b.en2} to win this badge.`);return}
    if(t.dataset.fx!=null){const f=FART[+t.dataset.fx];const b=f.id&&B[f.id];modal({art:`<img src="${f.src}" alt="" style="border-radius:18px">`,title:b?L(b.zh,b.en):L(f.zh,f.en),zh:b?`这是{n}画的${b.zh}！`:`{n}的${f.zh}，画得真好看！`,en:b?`This is ${b.en2}, drawn by {n}!`:`{n}'s ${f.en}. Beautiful!`});return}
@@ -963,8 +963,8 @@ if(H&&H.ready)H.ready(start);else start((H&&H.data)||{});
 }
 </script>
 <script src="adv.js?v=20261215d"></script>
-<script src="vox/index.js?v=12152200"></script>
-<script src="more.js?v=20261215d"></script>
+<script src="vox/index.js?v=12152214"></script>
+<script src="more.js?v=20261216a"></script>
 <script src="shoot.js?v=20261215d"></script>
 <script src="kb.js?v=20261215d"></script>
 </body>
