@@ -161,9 +161,9 @@ function win(){const g=G,id=g.id,sh=st(),first=!sh.done[id];finish();
  modal({art:`<img src="${img(id,180)}" alt="">`,title:L(`到达${B[id].zh}！`,`You reached ${B[id].en}!`)+`<br><span style="font-size:.8em">${'★'.repeat(rating)}${'☆'.repeat(3-rating)} · ${g.score}</span>`,
   pages:[[`{n}飞到了${B[id].zh}！一路上打掉了好多小石头星，真厉害！`,`{n} made it to ${B[id].en2}! You blasted lots of space rocks. Amazing!`],f],
   btns:[...(nx?[{zh:`飞去${B[nx].zh}`,en:`Fly to ${B[nx].en}`,fn:()=>start(g.i+1)}]:[]),{zh:'再玩一次',en:'Play again',fn:()=>start(g.i)},{zh:'选关卡',en:'Levels',fn:menu}]})}
-function lose(){const g=G;finish();say('飞船需要修一修，再试一次吧！','The ship needs a fix. Let’s try again!');
- modal({art:F.astro('','pout'),title:L('哎呀，撞到啦！','Oops, crash!'),zh:'别担心，宇航员都要多练习。再飞一次吧！',en:'Don’t worry, every astronaut needs practice. Let’s fly again!',speak:false,
-  btns:[{zh:'再试一次',en:'Try again',fn:()=>start(g.i)},{zh:'选关卡',en:'Levels',fn:menu}]})}
+function lose(){const g=G;finish();const retry=()=>modal({art:F.astro('','pout'),title:L('哎呀，撞到啦！','Oops, crash!'),zh:'别担心，宇航员都要多练习。再飞一次吧！',en:'Don’t worry, every astronaut needs practice. Let’s fly again!',speak:false,
+  btns:[{zh:'再试一次',en:'Try again',fn:()=>start(g.i)},{zh:'选关卡',en:'Levels',fn:menu}]});
+ if(window.KB)KB.gate(retry,['飞船撞坏了！','The ship crashed!']);else retry()}
 function menu(){mode='menu';G=null;ov.classList.add('menu');const sh=st();
  $('#shMenu').innerHTML=`<div class="in"><h2 class="sec">${L('太空射击','Space Blaster')}</h2><p class="lead">${tx('开着飞船飞向每个星球！左右按钮躲开陨石和大星球，红色按钮发射子弹，打掉小石头星，吃到星星。','Fly your ship to every world! Use the arrows to dodge meteors and big planets, press the red button to shoot little rock-planets, and grab the stars.')}</p>
  <div class="grid">${LV.map((id,i)=>{const open=i===0||sh.done[LV[i-1]],b=sh.best[id]||0;return`<button class="tile ${sh.done[id]?'done':''}" data-lv="${i}" style="${open?'':'opacity:.4'}"><span class="art"><img src="${img(id,110)}" alt=""></span>${B[id].zh}<small>${B[id].en}</small><span class="shstars">${'★'.repeat(b)}${'☆'.repeat(3-b)}</span></button>`}).join('')}</div>

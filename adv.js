@@ -100,14 +100,14 @@ cv.addEventListener('pointerdown',e=>{ptr.on=1;ptr.x=e.clientX;ptr.y=e.clientY;i
 cv.addEventListener('pointermove',e=>{if(ptr.on){ptr.x=e.clientX;ptr.y=e.clientY}});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{ptr.on=0}));
 const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d',' ':'j',Shift:'b'};
-addEventListener('keydown',e=>{if(ov.hidden||!$('#modal').hidden)return;const m=KM[e.key];if(!m)return;e.preventDefault();if(!K[m]&&(m==='j'||(m==='u'&&mode==='plat')))jq=.18;K[m]=1});
+addEventListener('keydown',e=>{if(ov.hidden||!$('#modal').hidden||(window.KB&&KB.isOpen()))return;const m=KM[e.key];if(!m)return;e.preventDefault();if(!K[m]&&(m==='j'||(m==='u'&&mode==='plat')))jq=.18;K[m]=1});
 addEventListener('keyup',e=>{const m=KM[e.key];if(m)K[m]=0});
 $('#advX').addEventListener('click',()=>{SFX.tap();modal({title:L('要离开冒险吗？','Leave the adventure?'),zh:'可以随时回来继续玩。',en:'You can come back any time.',speak:false,btns:[{zh:'继续玩',en:'Keep playing'},{zh:'离开',en:'Leave',fn:exitAdv}]})});
 function btns(){const fly=mode==='fly',auto=A().auto;$('#advB').hidden=!fly;$('#advJ').hidden=fly;$('#advL').hidden=fly||auto;$('#advR').hidden=fly||auto}
 
 /* ---------- loop ---------- */
 let mode='',raf=0,last=0,fade=0,fadeC='#fff',T0=0;
-function loop(t){raf=requestAnimationFrame(loop);let dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!$('#modal').hidden)dt=0;T0+=dt;
+function loop(t){raf=requestAnimationFrame(loop);let dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!$('#modal').hidden||(window.KB&&KB.isOpen()))dt=0;T0+=dt;
  if(mode==='fly'){flyStep(dt);if(mode==='fly')flyDraw()}if(mode==='plat'){platStep(dt);platDraw()}
  if(fade>0){fade=Math.max(0,fade-dt*1.3);c.globalAlpha=Math.min(1,fade);c.fillStyle=fadeC;c.fillRect(0,0,W,H);c.globalAlpha=1}}
 function open(){if(ov.hidden){ov.hidden=false;FF=getComputedStyle(document.body).fontFamily||'sans-serif';size()}if(!raf){last=0;raf=requestAnimationFrame(loop)}}
@@ -276,7 +276,7 @@ function bumpBox(cx,r){P.tl[r*P.N+cx]=4;P.bump[cx+','+r]=.3;SFX.ding();P.got++;f
  const id=P.id,fs=B[id].facts,f=fs[P.facts++%fs.length];
  const lv=P;setTimeout(()=>{if(mode==='plat'&&P===lv)modal({art:`<img src="${FA[id]?fart(id):img(id,180)}" alt="">`,title:L('知识宝盒！','Knowledge box!'),zh:f[0],en:f[1],onClose:()=>{jq=0}})},350)}
 function fall(lava){const p=P.p,th=P.th;SFX.no();setMood(P,'pout',1.5);fadeC='#000';fade=.55;
- if(P.t-P.lastSay>4){P.lastSay=P.t;const m=lava?['好烫！是岩浆！再试一次！','Hot! That’s lava! Try again!']:th.gas?['掉进云里啦！再试一次！','Fell into the clouds! Try again!']:['哎呀，掉下去了！再试一次！','Oops, you fell! Try again!'];msg(P,m[0],m[1],2.5);say(m[0],m[1])}
+ {P.lastSay=P.t;const m=lava?['好烫！是岩浆！再试一次！','Hot! That’s lava! Try again!']:th.gas?['掉进云里啦！再试一次！','Fell into the clouds! Try again!']:['哎呀，掉下去了！再试一次！','Oops, you fell! Try again!'];msg(P,m[0],m[1],2.5);for(const k in K)K[k]=0;if(window.KB)KB.gate(()=>{jq=0},[m[0].replace('再试一次！',''),m[1].replace(' Try again!','')]);else say(m[0],m[1])}
  p.x=P.safe.x;p.y=P.safe.y;p.vx=p.vy=0;p.inv=1.5;p.on=1}
 function platStep(dt){const th=P.th,p=P.p;P.t+=dt;if(P.mt>0){P.mt-=dt;if(P.mt<=0)P.mood='smile'}if(P.msg){P.msg.t-=dt;if(P.msg.t<=0)P.msg=null}
  for(const k in P.bump){P.bump[k]-=dt;if(P.bump[k]<=0)delete P.bump[k]}
