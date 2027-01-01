@@ -127,7 +127,10 @@ void main(){vec4 p=vec4(aP,1.);vec3 n=aN;vO=aP;
 #endif
 #ifdef INST
  mat4 m=transpose(mat4(i0,i1,i2,vec4(0,0,0,1)));p=m*p;n=mat3(m)*n;vT=iT;
+
+#if !defined(BLK)&&!defined(GLASS)
  if(aM.a>.01){vec3 u=normalize(p.xyz);float s=sin(cam.w*1.7+dot(p.xyz,vec3(.31,.17,.23)))+.5*sin(cam.w*3.1+dot(p.xyz,vec3(.9,.7,.8)));vec3 w=normalize(cross(u,vec3(.3,.8,.5)));p.xyz+=w*s*aM.a*.16*misc.y;}
+#endif
 #endif
 #ifdef LAND
  vT=vec4(0);
@@ -167,6 +170,21 @@ void main(){vec3 N=normalize(vN),U=mix(normalize(vP),vec3(0,1,0),skyC.w),E=norma
   me=0.;
  }
 #endif
+#ifdef BLK
+ /* toy blocks: every material is a little pattern worked out here */
+ vec3 ex=vec3(0.);{int id=int(vM.a*20.+.5);vec3 ln=abs(normalize(cross(dFdx(vO),dFdy(vO))));vec2 uv=ln.y>ln.x&&ln.y>ln.z?vO.xz:ln.x>ln.z?vO.zy:vO.xy;
+  if(id>0){vec4 n=texture(uN,uv*.17),n2=texture(uN,uv*.55+.3);
+   if(id==1){float g=texture(uN,vec2(uv.x*.07,uv.y*.8)).r,k=abs(fract(uv.y*2.)-.5);al*=.62+.72*g;al*=1.-.45*smoothstep(.44,.49,k);}
+   else if(id==2){float y=uv.y*4.,w=floor(y);vec2 b=fract(vec2(uv.x*2.+.5*mod(w,2.),y));float h=fract(sin(dot(floor(vec2(uv.x*2.+.5*mod(w,2.),y)),vec2(12.9,78.2)))*43758.5);float e=min(min(b.x,1.-b.x)*2.,min(b.y,1.-b.y));al=mix(vec3(.62,.56,.5),al*(.75+.5*h),smoothstep(.05,.11,e));}
+   else if(id==3){al*=.6+.75*(n.r*.55+n2.r*.45);al*=1.-.35*smoothstep(.09,.03,n.g);}
+   else if(id==4){al=mix(al,vec3(.92,.98,1.),smoothstep(.48,.66,n.r)*.7);}
+   else if(id==7){al*=.9+.2*n.r;}
+   else if(id==8){al*=.45+1.05*smoothstep(.05,.3,n2.g);al=mix(al,al*vec3(1.35,1.15,.6),step(.6,n.r)*.6);}
+   else if(id==9){float s=smoothstep(.46,.54,abs(fract((uv.x+uv.y))-.5)*2.);al=mix(al,vec3(1.,.97,.97),s);}
+   else if(id==10){float s=abs(fract(uv.x*1.3+uv.y*.9+n.r)-.5);al*=.8+.7*s;ex=al*(.35+.5*smoothstep(.35,.5,s));}
+   else if(id==11){float k=smoothstep(.055,.012,abs(n.r-.5));al=mix(al*(.6+.8*n2.r),vec3(1.,.2,.01),k);ex=vec3(2.6,.7,.08)*k;}
+   else if(id==12){float h=smoothstep(.16,.24,n2.g);al*=mix(.5,1.,h);}}}
+#endif
 #ifdef TEX
  vec2 uv=vec2(vO.x/.5+.5,.5-vO.y/.5);vec2 q=vec2(vO.x/.235,vO.y/.25);vec4 f=texture(uF,uv);float k=smoothstep(1.,.86,length(q));al=mix(al,f.rgb*f.rgb,k);ro=.75;
 #endif
@@ -180,7 +198,11 @@ void main(){vec3 N=normalize(vN),U=mix(normalize(vP),vec3(0,1,0),skyC.w),E=norma
 #ifndef LAND
  c+=rimC.rgb*pow(1.-nv,3.)*(.35+.65*ud)*ao*(1.-min(1.,vM.a*7.));
 #endif
- c+=vC.rgb*vC.rgb*gl*3.;c=mix(c,vT.rgb,vT.a);
+ c+=vC.rgb*vC.rgb*gl*3.;
+#ifdef BLK
+ c+=ex;
+#endif
+ c=mix(c,vT.rgb,vT.a);
 #ifdef GLASS
  float al2=clamp(.1+fr*.75+sp*.6,0.,1.)*uA;o=vec4(tone(fogIt(c*.35+env*fr+sunC.rgb*sp,vP)),al2);
 #else
@@ -240,7 +262,7 @@ class GL3{
   this.nt=this.noiseTex();this.q=new Map;this.sk=[];this.stats={d:0,t:0};g.enable(g.CULL_FACE);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)}
  prog(name,defs,vs,fs){const g=this.g,mk=(t,s)=>{const h=g.createShader(t);g.shaderSource(h,`#version 300 es\nprecision highp float;\n${defs.map(d=>`#define ${d} 1\n`).join('')}${GLOB}${s}`);g.compileShader(h);return h};const p=g.createProgram(),a=mk(g.VERTEX_SHADER,vs),b=mk(g.FRAGMENT_SHADER,fs);g.attachShader(p,a);g.attachShader(p,b);g.linkProgram(p);
   if(!g.getProgramParameter(p,g.LINK_STATUS))this.err.push(name+': '+(g.getShaderInfoLog(a)||'')+(g.getShaderInfoLog(b)||'')+(g.getProgramInfoLog(p)||''));g.uniformBlockBinding(p,g.getUniformBlockIndex(p,'G'),0);const u={};const n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS)||0;for(let i=0;i<n;i++){const f=g.getActiveUniform(p,i);if(!f)continue;const k=f.name.replace('[0]','');u[k]=g.getUniformLocation(p,f.name)}g.useProgram(p);const T={uS:0,uN:1,uF:2,uK:3};for(const k in T)if(u[k])g.uniform1i(u[k],T[k]);if(u.uA)g.uniform1f(u.uA,1);return this.pg[name]={p,u}}
- P(name){const T={land:[['LAND'],VS,FS],inst:[['INST'],VS,FS],soft:[['INST','SOFT'],VS,FS],skin:[['SKIN'],VS,FS],tex:[['INST','TEX'],VS,FS],glass:[['INST','GLASS'],VS,FS],dinst:[['INST','DEPTH'],VS,FDEP],dskin:[['SKIN','DEPTH'],VS,FDEP],sea:[[],VS,FSEA],ring:[[],VS,FRING],air:[[],VAIR,FAIR],sky:[[],VQ,FSKY],spr:[[],VSP,FSP]};return this.pg[name]||this.prog(name,...T[name])}
+ P(name){const T={land:[['LAND'],VS,FS],inst:[['INST'],VS,FS],blk:[['INST','BLK'],VS,FS],soft:[['INST','SOFT'],VS,FS],skin:[['SKIN'],VS,FS],tex:[['INST','TEX'],VS,FS],glass:[['INST','GLASS'],VS,FS],dinst:[['INST','DEPTH'],VS,FDEP],dskin:[['SKIN','DEPTH'],VS,FDEP],sea:[[],VS,FSEA],ring:[[],VS,FRING],air:[[],VAIR,FAIR],sky:[[],VQ,FSKY],spr:[[],VSP,FSP]};return this.pg[name]||this.prog(name,...T[name])}
  use(n){const p=this.P(n);if(this.cp!==p){this.g.useProgram(p.p);this.cp=p}return p.u}
  noiseTex(){const g=this.g,S=256,N=noise3(77),R=rng(5),h=new Float32Array(S*S),w=new Float32Array(S*S),pts=[...Array(40)].map(()=>[R()*S,R()*S]);
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const a=x/S*TAU,b=y/S*TAU,q=[Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b)];let s=0,A=.5,f=1.1;for(let o=0;o<5;o++){s+=A*(N(q[0]*f+3+o*7,q[1]*f+q[2]*f*1.31,q[3]*f+9)+N(q[1]*f+13,q[3]*f*1.1+q[0]*f,q[2]*f+o*5))*.75;A*=.55;f*=2}h[y*S+x]=s;let m=1e9;for(const p of pts){let dx=Math.abs(p[0]-x),dy=Math.abs(p[1]-y);dx=Math.min(dx,S-dx);dy=Math.min(dy,S-dy);m=Math.min(m,dx*dx+dy*dy)}w[y*S+x]=Math.sqrt(m)/38}

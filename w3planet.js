@@ -64,6 +64,14 @@ const P={
    w.h=d=>{const k=hs(d),m=sstep(-.02,.06,k);let h=n.fbm(d[0]*2.4,d[1]*2.4,d[2]*2.4,4)*4+cr(d)+1.2;h+=sstep(-.9,-.1,k)*(1-m)*n.ridge(d[0]*5,d[1]*5,d[2]*5,3)*7;const p=m>0?-1+sstep(.16,0,cell(d))*-.35:0;return mix(h,p,m)};
    w.col=(d,h,s,q)=>{const k=hs(d),m=sstep(-.02,.06,k),t=n.fbm(d[0]*5,d[1]*5,d[2]*5,3);let c=mx(g3('#c2a58c'),g3('#e2d3c2'),clamp(.5+t*1.3,0,1));const th=sstep(.02,.24,n(d[0]*2+3,d[1]*2,d[2]*2)-Math.abs(d[1])*.25);c=mx(c,g3('#7a2f22'),th*.85);w.th=th*(1-m);const mt=sstep(3.6,5,h);c=mx(c,g3('#f6fbff'),mt);c=mx(c,g3('#fdf6ea'),m);if(m>.5)c=mx(c,g3('#cfe0ee'),sstep(.14,.02,cell(d))*.7);q.k=Math.max(m,mt)*.8;q.r=mix(.85,.32,Math.max(m,mt));return c}},
   place:{nice:(d,h,w)=>w.hs(d)>.02,tholin:(d,h,w)=>w.hs(d)<-.05,psnow:(d,h,w)=>w.hs(d)<-.02&&h>2.2}}};
+/* the pet planet: a small round town with six building yards, little paths and ponds */
+const PADS=[[0,1,0],[0,0,1],[1,0,0],[0,0,-1],[-1,0,0],[0,-1,0]],PA=.345,PB=.48,PH=.3;
+P.home={R:22,g:16,zh:'宠物星球',en:'Pet Planet',res:[],sea:.25,seaC:[[.1,.62,.66],[.02,.2,.42]],
+  sky:{top:c3('#3f8dff',1.1),hor:c3('#79c6ff',1.1),k:1.8,sp:0,sun:c3('#fff0d4',2.35),sr:.05,amb:c3('#c2d4ff',.72),gnd:c3('#8fa86a',.55),fog:c3('#9ad6ff',1),fd:.004,cl:[1,1,1,.45],rim:c3('#ffe8f6',.35),wind:.7},bodies:[{w:.13,c:[.95,.6,.45,1]},{w:.08,c:[.7,.6,.95,2]},{w:.05,c:[.95,.9,.6,1]}],
+  make(w,r){const n=w.n,T=[['#86d45e','#6cbd4c'],['#ffe0ac','#f4c98c'],['#f6fbff','#d8e8fa'],['#cdb8f4','#b39ce4'],['#a2ecd0','#7fd8b8'],['#ffb48c','#ee946c']].map(a=>a.map(g3)),LK=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(V.norm);w.pads=PADS;
+   const pad=d=>{let b=0,q=-2;for(let i=0;i<6;i++){const k=V.dot(d,PADS[i]);if(k>q){q=k;b=i}}return[b,Math.acos(Math.min(1,q))]};w.pad=pad;const lake=d=>{let q=-2;for(const l of LK)q=Math.max(q,V.dot(d,l));return Math.acos(Math.min(1,q))/.3};w.road=d=>Math.min(Math.abs(d[0]),Math.abs(d[1]),Math.abs(d[2]))*w.R;
+   w.h=d=>{const[,a]=pad(d),t=sstep(PA,PB,a);let hl=1.15+n.fbm(d[0]*3,d[1]*3,d[2]*3,3)*2.1;hl=mix(1.15,hl,sstep(.6,2.6,w.road(d)));const x=lake(d);if(x<1.5)hl=mix(hl,-1.3*(1-Math.min(1,x*x))+.3,sstep(1.5,.9,x));return t>=1?hl:mix((w.R+PH)/Math.cos(Math.min(a,.6))-w.R,hl,t)};
+   w.col=(d,h,s,q)=>{const[i,a]=pad(d),t=n.fbm(d[0]*9,d[1]*9,d[2]*9,3);let c=mx(g3('#63b84e'),g3('#a4dd66'),clamp(.5+t*1.5,0,1));c=mx(c,g3('#ffb3d2'),sstep(.24,.4,n(d[0]*7+3,d[1]*7,d[2]*7))*.55);const rd=sstep(1.05,.7,w.road(d)+t*.5)*sstep(PA+.01,PA+.05,a);c=mx(c,g3('#f4d9a4'),rd);c=mx(c,g3('#f2dfae'),sstep(.75,.4,h)*sstep(PB,PB+.05,a));if(a<PA+.03){const k=clamp(.5+t*1.6,0,1);c=mx(mx(T[i][0],T[i][1],k),c,sstep(PA+.005,PA+.03,a));c=mx(c,[1,1,1],sstep(.012,.004,Math.abs(a-PA))*.75)}q.r=.95;return c}},place:{}};
 /* ---------- build ---------- */
 const PC=4;                                            /* patches along a face */
 class World{
@@ -117,5 +125,5 @@ function frame(gl,w,C,o={}){const g=gl.g,K=w.def.sky,un=V.norm(C.p),alt=V.len(C.
  gl.glass();gl.sprites();gl.clearQueues()}
 /* a plain stage for menus and small pictures */
 function studio(gl,C,o={}){const g=gl.g,VP=M.mul(M.persp(C.fov,C.asp,.05,60),M.view(C.p,C.f,C.u||[0,1,0]));gl.globals({VP,SM:M.id(),cam:C.p,t:C.t||0,sun:V.norm(o.sun||[.5,.8,.7]),sunR:.1,sunC:o.sunC||[2.6,2.5,2.35],shadow:0,sky:o.sky||[.75,.85,1.1],upm:1,gnd:o.gnd||[.4,.34,.4],fog:[0,0,0],fogD:0,exp:o.exp||.6,wind:0,rim:o.rim||[.5,.6,.9],spark:0});gl.flush();gl.begin(o.fb,o.w,o.h);if(o.bg){g.clearColor(...o.bg,1);g.clear(g.COLOR_BUFFER_BIT)}gl.dynamic();gl.glass();gl.sprites();gl.clearQueues()}
-window.G3P={P,World,frame,studio,ORDER:['mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto'],c3,g3,mx,rdir};
+window.G3P={PADS,PA,PB,PH,P,World,frame,studio,ORDER:['mercury','venus','earth','moon','mars','jupiter','saturn','uranus','neptune','pluto'],c3,g3,mx,rdir};
 })();
