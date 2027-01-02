@@ -38,6 +38,7 @@ const css=document.createElement('style');css.textContent=`
 .dance.full .dbot{height:min(64vh,600px);bottom:clamp(120px,15vh,170px)}
 body.dancing>header,body.dancing>nav{visibility:hidden}
 .dance.full .dpl{display:none}
+#dX{display:none}.dance.full #dX{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:62px;height:62px;border-radius:50%;background:rgba(20,22,60,.62);border:3px solid rgba(255,255,255,.34);color:#fff;display:grid;place-items:center;z-index:5}#dX svg{width:32px;height:32px}
 .dance.full .dctl{background:linear-gradient(transparent,rgba(8,7,26,.6) 40%);padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .dance.full .dsong{min-height:50px;font-size:16px;padding:0 14px}
 .dance.full .dplay{width:74px;height:74px}
@@ -280,6 +281,7 @@ function renderDance(){const w=$('#danceWrap'),keep=$('#ytBox');if(keep)keep.rem
  <div class="drow"><span class="dfav">★ ${esc(L('Felix 最爱','Felix’s favourites'))}</span>${FAVS.map(s=>`<button class="dsong" data-song="${s.id}" aria-pressed="${s===D.song}">${ic('tv')}${esc(L(s.zh,s.en))}</button>`).join('')}</div>
  <div class="drow"><button class="dplay" id="dPlay" aria-label="play"></button><button class="dfrz" id="dFrz"></button><div class="dpl">${DPL.map(id=>`<button data-pl="${id}" aria-pressed="${id===D.pl}" aria-label="${B[id].zh} ${B[id].en}"><img src="${img(id,46)}" alt=""></button>`).join('')}</div></div></div>`;
  if(keep)w.appendChild(keep);else w.insertAdjacentHTML('beforeend','<div class="ytbox" id="ytBox" hidden></div>');
+ w.insertAdjacentHTML('beforeend',`<button id="dX" aria-label="back"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>`);
  if(!D.planetImg||D.plId!==D.pl){setPlanet(D.pl);D.plId=D.pl}
  const c=$('#dCue');c.innerHTML=D.on&&D.move>=0?tx(MOVES[Math.max(0,D.move)][1],MOVES[Math.max(0,D.move)][2]):tx('点绿色按钮，一起跳舞吧！','Tap the play button and dance!');
  if(D.on&&D.move>=0){const b=$('#dBot');b.className='dbot '+MOVES[Math.max(0,D.move)][0];b.style.setProperty('--b',(60/D.song.bpm)+'s')}
@@ -288,6 +290,7 @@ function drawCtl(){const p=$('#dPlay');if(!p)return;const dw=$('#danceWrap');if(
  const f=$('#dFrz');f.setAttribute('aria-pressed',String(D.frz));f.textContent=L('定住游戏','Freeze game')+(D.frz?' ✓':'');
  document.querySelectorAll('.dsong').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.song===D.song.id)));document.querySelectorAll('.dpl button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pl===D.pl)))}
 document.addEventListener('click',e=>{if(curScr!=='dance')return;const t=e.target.closest('#danceWrap button');if(!t)return;F.ac();
+ if(t.id==='dX'){SFX.tap();stopMusic();return}
  if(t.id==='dPlay'){if(D.on)stopMusic();else{SFX.tap();startMusic()}return}
  if(t.id==='dFrz'){D.frz=!D.frz;SFX.tap();drawCtl();if(D.frz){say('定住游戏：音乐一停，就要定住不动哦！','Freeze game: when the music stops, freeze!');const a=A();if(a&&D.on)D.frzAt=a.currentTime+6+Math.random()*5}else D.frzAt=0;return}
  if(t.dataset.song){const s=SONGS.find(x=>x.id===t.dataset.song);D.song=s;setPlanet(s.pl);D.plId=s.pl;SFX.tap();say(s.zh,s.en);startMusic();return}

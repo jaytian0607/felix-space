@@ -106,6 +106,7 @@ const sumQ=(a,b)=>[`${ZN[a]}加${ZN[b]}等于几？`,`What is ${EN[a]} plus ${EN
 const css=document.createElement('style');css.textContent=`
 #kbq{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 30%,#2b2770,#0b0a26 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,24px);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));touch-action:manipulation}
 #kbq[hidden]{display:none}
+#kbq .kx{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:62px;height:62px;border-radius:50%;background:rgba(20,22,60,.62);border:3px solid rgba(255,255,255,.34);display:grid;place-items:center;z-index:2;pointer-events:auto}#kbq .kx svg{width:32px;height:32px}
 #kbq .kh{display:flex;align-items:center;gap:16px;max-width:900px}
 #kbq .ka{width:clamp(70px,11vh,110px);flex:none}
 #kbq .ka .astrosvg{width:100%;height:auto}
@@ -162,7 +163,7 @@ function readOut(intro){F.hush();const c=cur,my=tk;if(intro){say(intro[0],intro[
  c.order.forEach((o,i)=>{F.cue(()=>hl(i));const n=nameOf(o);say(n[0],n[1],true)});F.cue(()=>hl(-1))}
 function hl(i){ov.querySelectorAll('.kc').forEach((b,j)=>b.classList.toggle('hl',j===i))}
 const GO='<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',CK='<svg viewBox="0 0 24 24"><path d="M4 13l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function render(){const c=cur;const top=(z,e)=>`<div class="kh"><div class="ka">${astro('',c.done?'grin':'smile')}</div><p class="kt">${tx(z,e)}${c.note?`<small>${tx(c.note[0],c.note[1])}</small>`:''}</p><button class="ksay" data-k="say" aria-label="say again">${ic('speaker')}</button></div>`;
+function render(){const c=cur;const top=(z,e)=>(c.quit?`<button class="kx" data-k="quit" aria-label="back"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>`:'')+`<div class="kh"><div class="ka">${astro('',c.done?'grin':'smile')}</div><p class="kt">${tx(z,e)}${c.note?`<small>${tx(c.note[0],c.note[1])}</small>`:''}</p><button class="ksay" data-k="say" aria-label="say again">${ic('speaker')}</button></div>`;
  if(c.t==='m'){const m=c.m,n=m.max+1,cols=n===11?6:n===16?(innerWidth>innerHeight?8:6):7,cell=(k,p,o)=>`<div>${Array.from({length:k},(_,i)=>{const j=c.cn.indexOf(o+i);return`<button data-k="c${o+i}" class="${j>=0?'cn':''}" aria-label="count"><img src="${img(p,120)}" alt="">${j>=0?`<b>${j+1}</b>`:''}</button>`}).join('')}</div>`;
   ov.innerHTML=top('算一算！','Add them up!')+`<div class="keq"><span>${m.a}</span><i>+</i><span>${m.b}</span><i>=</i><span class="kbx ${c.val!=null?'fill':''} ${c.done?'ok':''}">${c.val!=null?c.val:'?'}</span></div><div class="kcnt">${c.show?cell(m.a,m.pa,0)+'+'+cell(m.b,m.pb,m.a):''}</div>
   <div class="kn" style="--c:${cols}">${c.done?'':Array.from({length:n},(_,i)=>`<button data-k="n${i}" class="${c.val===i?'sel':''} ${c.out.has(i)?'out':''}">${i}</button>`).join('')}</div>
@@ -170,12 +171,14 @@ function render(){const c=cur;const top=(z,e)=>`<div class="kh"><div class="ka">
  const q=c.q;ov.innerHTML=top(q.zh,q.en)+`<div class="ko">${c.order.map((o,i)=>`<button class="kc ${c.gone===o?'no':''} ${(c.done||c.gone)&&o===q.a?'ok':''}" data-k="o${i}" aria-label="${nameOf(o).join(' ')}">${optHtml(o)}</button>`).join('')}</div>
  <button class="kgo" data-k="go" aria-label="continue" ${c.done?'':'hidden'}>${GO}</button>`}
 function gate(cb,intro){if(cur)return;start({cb,note:['答对这个问题，就可以继续玩！','Answer this to keep playing!']});const my=tk;setTimeout(()=>{if(tk===my)readOut(intro||['哎呀！','Oops!'])},250)}
-function ask(cb,kind){if(cur)return;start({cb:cb||null},kind);const my=tk;setTimeout(()=>{if(tk===my)readOut()},250)}
+function ask(cb,kind,quit){if(cur)return;start({cb:cb||null,quit},kind);const my=tk;setTimeout(()=>{if(tk===my)readOut()},250)}
 function right(){const c=cur;c.done=true;SFX.win();confetti();if(c.first){if(c.t==='k')st().ok++;addStars(1)}if(c.t==='m')st().m.ok++;save();render();say('答对了！','You got it!');const w=c.t==='m'?sumA(c.m.a,c.m.b):c.q.w;say(w[0],w[1],true);F.cue(()=>{const g=ov.querySelector('.kgo');if(g)g.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:600,iterations:2})})}
 /* wrong picture: show the right one, tell him about it, then bring a different question */
 function swap(o){const c=cur,k=st(),my=tk;c.gone=o;c.at=performance.now();if(!k.miss.includes(c.i))k.miss.push(c.i);if(k.miss.length>8)k.miss.shift();SFX.no();render();ov.classList.add('lock');say('不是这个哦。','Not that one.');say(c.q.w[0],c.q.w[1],true);say('我们换一道题吧！','Let’s try a different question!',true);
- const go=()=>{if(tk!==my||cur!==c)return;const w=2600-(performance.now()-c.at);if(w>0){setTimeout(go,w);return}F.hush();start({cb:c.cb,note:c.note,first:false});readOut()};c.next=go;F.cue(go);setTimeout(go,S.sound?15000:3200)}
-ov.addEventListener('click',e=>{if(!cur)return;const c=cur;if(c.gone&&performance.now()-c.at>2600){c.next();return}const b=e.target.closest('[data-k]');if(!b)return;F.ac();const k=b.dataset.k;
+ const go=()=>{if(tk!==my||cur!==c)return;const w=2600-(performance.now()-c.at);if(w>0){setTimeout(go,w);return}F.hush();start({cb:c.cb,note:c.note,quit:c.quit,first:false});readOut()};c.next=go;F.cue(go);setTimeout(go,S.sound?15000:3200)}
+/* the quiz he opened himself can be left at any time; the one question after a game over cannot */
+const quit=()=>{SFX.tap();F.hush();cur=null;tk++;ov.hidden=true;ov.innerHTML=''};
+ov.addEventListener('click',e=>{if(!cur)return;const c=cur;if(e.target.closest('[data-k=quit]')){quit();return}if(c.gone&&performance.now()-c.at>2600){c.next();return}const b=e.target.closest('[data-k]');if(!b)return;F.ac();const k=b.dataset.k;
  if(k==='say'){if(c.gone)return;SFX.tap();readOut();return}
  if(k==='go'){SFX.tap();F.hush();const cb=c.cb;cur=null;tk++;ov.hidden=true;ov.innerHTML='';if(cb)cb();return}
  if(c.done||c.gone)return;
@@ -185,7 +188,7 @@ ov.addEventListener('click',e=>{if(!cur)return;const c=cur;if(c.gone&&performanc
   else if(k==='chk'&&c.val!=null&&!c.wait){if(c.val===m.a+m.b){right();return}c.first=false;c.bad++;c.out.add(c.val);SFX.no();c.wait=1;const bx=ov.querySelector('.kbx');bx.classList.add('shake');c.show=true;if(c.bad>2)c.cn=Array.from({length:m.a+m.b},(_,i)=>i);else c.cn=[];const my=tk;setTimeout(()=>{if(tk!==my)return;c.wait=0;c.val=null;render()},700);
    say('不对哦。点一点小星球，数一数一共有几个！','Not quite. Tap the little planets and count them all!')}return}
  if(k[0]==='o'){const o=c.order[+k.slice(1)];F.hush();hl(-1);if(o===c.q.a)right();else swap(o)}});
-function run(n){let i=0;const nx=()=>{if(i++<n)ask(nx);else{SFX.win();confetti();F.modal({art:astro('','grin'),title:L('挑战完成！','Challenge done!'),zh:'{n}会太空知识，还会算加法，真棒！',en:'{n} knows about space and can add numbers. Amazing!'})}};nx()}
+function run(n){let i=0;const nx=()=>{if(i++<n)ask(nx,null,true);else{SFX.win();confetti();F.modal({art:astro('','grin'),title:L('挑战完成！','Challenge done!'),zh:'{n}会太空知识，还会算加法，真棒！',en:'{n} knows about space and can add numbers. Amazing!'})}};nx()}
 const ak=$('#artKb');if(ak)ak.innerHTML=`<svg viewBox="0 0 170 110"><rect width="170" height="110" rx="18" fill="#2b2770"/><circle cx="40" cy="62" r="20" fill="#e2734a"/><circle cx="85" cy="62" r="20" fill="#3d7bd9"/><circle cx="130" cy="62" r="20" fill="#e2c341"/><text x="85" y="32" font-size="28" font-weight="800" fill="#ffd34d" text-anchor="middle">1+2=?</text></svg>`;
 window.KB={gate,ask,run,isOpen:()=>!!cur,QS,ARTS,sumQ,sumA,numS,_:{get cur(){return cur}}};
 })();
